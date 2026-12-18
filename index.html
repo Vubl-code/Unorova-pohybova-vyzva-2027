@@ -211,25 +211,15 @@
     .msg-err { color: #b91c1c; font-weight: 600; margin-top: 8px; }
     .sec { display: none; }
     .sec.show { display: block; }
-    .demo-banner { margin: 16px 0 10px; padding: 12px 15px; background: #fff7ed; border: 2px solid #f59e0b; border-radius: 12px; color: #78350f; }
-    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-    @media (max-width: 650px) {
-      header { padding: 15px 0; }
-      .brand { gap: 10px; }
-      .brand h1 { font-size: 1.25rem !important; }
-      .logo-box { min-height: 55px; min-width: 90px; }
-      .logo-box img { max-height: 55px; max-width: 125px; }
-      nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
-      .navbtn { padding: 10px 6px; font-size: .84rem; border-radius: 12px; }
-      .box { padding: 12px; }
-      th, td { padding: 8px 6px; font-size: .83rem; }
-      .bar-row { flex-wrap: wrap; gap: 5px; }
-      .bar-lbl { width: 100%; }
-      .bar-num { width: 90px; }
-      .wall-board { height: 650px; }
-      .wall-note { width: min(215px, 75%); }
-      input, select { max-width: 100%; }
-    }
+    .demo-banner { margin: 16px 0; padding: 13px; background:#fff7ed; border:2px solid #f59e0b; border-radius:12px; color:#78350f; }
+    .stat-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:18px 0; }
+    .stat-tab { background:#e2e8f0; border:0; border-radius:9px; padding:10px 15px; cursor:pointer; font-weight:700; }
+    .stat-tab.active { background:#1d4ed8; color:white; }
+    .stat-panel { display:none; }
+    .stat-panel.show { display:block; }
+    .stat-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin:12px 0; }
+    .stat-card h3 { margin:0 0 10px; }
+    @media(max-width:650px) { .brand h1 {font-size:1.2rem!important;} nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} .navbtn {border-radius:10px;padding:10px 5px;font-size:.82rem;} .box{padding:12px;} .bar-row{flex-wrap:wrap;} .bar-lbl{width:100%;} .wall-note{width:min(215px,75%);} input,select{max-width:100%;} }
   </style>
 </head>
 <body>
@@ -244,8 +234,7 @@
     </div>
   </header>
 
-  <div class="wrap">
-    <div class="demo-banner" role="status"><strong>TESTOVACÍ VERZE</strong> · Zatím bez společné databáze. Změny se ukládají jen v tomto prohlížeči. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Ukázkové účty používají PIN 1234.</div>
+  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE</strong> · Údaje se ukládají jen v tomto prohlížeči. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
     <nav id="mainNav">
       <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
       <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
@@ -282,13 +271,13 @@
           <option value="">-- Vyber třídu --</option>
         </select>
         <select id="uSel"></select>
-        <input id="uPin" type="password" maxlength="4" placeholder="Testovací PIN" style="width:120px;" />
-        <input id="uPts" type="number" min="1" max="300" step="1" placeholder="Body (max. 300)" style="width:120px;" />
+        <input id="uPin" type="password" maxlength="4" placeholder="Testovací PIN (1234)" style="width:120px;" />
+        <input id="uPts" type="number" min="1" max="300" step="1" placeholder="Body" style="width:120px;" />
         <button type="button" class="go" onclick="addPts()">Uložit body</button>
       </p>
       <div id="addMsg"></div>
       <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
-      <h3>Zkušební registrace (testovací kód: BLATNICE)</h3>
+      <h3>Nová registrace (kód: BLATNICE)</h3>
       <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input id="rName" type="text" placeholder="Jméno a iniciála" />
         <select id="rGrp">
@@ -328,14 +317,22 @@
 
     <div id="sec-st" class="sec box">
       <h2>Statistiky školy</h2>
-      <div class="kpi-grid" id="kpiGrid"></div>
-      <p id="stSummary" style="font-weight:600;"></p>
-      <h3>Rozdělení bodů podle kategorií</h3>
-      <div id="catBars"></div>
-      <h3>Získané plakety účastníků</h3>
-      <div id="medalBars"></div>
-      <h3>Denní aktivita (poslední dny se zápisy)</h3>
-      <div id="dayBars"></div>
+      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. Zatím pouze testovací údaje.</p>
+      <div class="stat-tabs" role="group" aria-label="Kategorie statistik">
+        <button type="button" class="stat-tab active" onclick="showStat('school',this)">Celá škola</button>
+        <button type="button" class="stat-tab" onclick="showStat('people',this)">Jednotlivci</button>
+        <button type="button" class="stat-tab" onclick="showStat('classes',this)">Třídy</button>
+        <button type="button" class="stat-tab" onclick="showStat('medals',this)">Plakety</button>
+      </div>
+      <div id="stat-school" class="stat-panel show">
+        <div class="kpi-grid" id="kpiGrid"></div><p id="stSummary"></p>
+        <div id="schoolExtras"></div>
+        <h3>Rozdělení bodů podle kategorií</h3><div id="catBars"></div>
+        <h3>Denní aktivita</h3><div id="dayBars"></div>
+      </div>
+      <div id="stat-people" class="stat-panel"><div id="peopleStats"></div></div>
+      <div id="stat-classes" class="stat-panel"><div id="classStats"></div></div>
+      <div id="stat-medals" class="stat-panel"><div id="medalStats"></div><h3>Rozdělení plaket</h3><div id="medalBars"></div></div>
     </div>
 
     <div id="sec-wall" class="sec box">
@@ -358,7 +355,7 @@
         <input id="wText" type="text" maxlength="160" placeholder="Vzkaz nebo motivace (max. 160 znaků)..." style="flex:1; min-width:200px;" />
         <input id="wSong" type="url" placeholder="Odkaz na písničku (volitelné)" style="width:195px;" />
         <label class="btn-sec" style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-          <span>📷 Fotka (až v ostré verzi)</span>
+          <span>📷 Fotka (až po zabezpečení)</span>
           <input id="wPhoto" type="file" accept="image/*" disabled style="display:none;" onchange="updatePhotoLabel()" />
         </label>
         <span id="wPhotoLbl" style="font-size:0.8rem; color:#475569;"></span>
@@ -371,7 +368,7 @@
     <div id="sec-rules" class="sec box">
       <h2>Pravidla a cviky</h2>
       <p><b>Bodování cviků:</b> Dřep = 1 b • Klik = 1 b • Sed-leh = 1 b • <b>Angličák (bez kliku) = 2 b</b>.</p>
-      <p>1 bod odpovídá zhruba 2 sekundám pohybu. V této testovací verzi lze zapsat body nejvýše 1× denně za aktuální den, maximálně 300 bodů. Konečná pravidla ještě společně schválíme.</p>
+      <p>1 bod odpovídá zhruba 2 sekundám pohybu. V testovací verzi lze zapsat body nejvýše 1× denně za aktuální den, maximálně 300 bodů. Konečná pravidla ještě schválíme.</p>
       <p><b>Limity pro plakety:</b> 1.–5. třída (Bronz 1 000, Stříbro 1 500, Zlato 2 000 b) • 6.–9. třída a zaměstnanci (Bronz 1 500, Stříbro 2 000, Zlato 3 000 b).</p>
       <ul>
         <li><a href="https://www.youtube.com/watch?v=aclHkVaku9U" target="_blank" rel="noopener">Dřep – ukázkové video</a></li>
@@ -401,7 +398,7 @@
           </table>
         </div>
 
-        <h3>Denní zápisy bodů (smazání nebo ruční přidání)</h3>
+        <h3>Denní zápisy bodů (úprava, smazání nebo ruční přidání)</h3>
         <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="admEntryUser"></select>
           <input id="admEntryDate" type="date" />
@@ -481,10 +478,10 @@ function initDb() {
   return {
     logo: '', bg: '', veil: 88,
     users: [
-      { id: '1', name: 'Testovací Adam', grp: '8. třída', pin: '1234', ok: true },
-      { id: '2', name: 'Testovací Bára', grp: '3. třída', pin: '1234', ok: true },
-      { id: '3', name: 'Testovací učitel', grp: 'Zaměstnanci', pin: '1234', ok: true },
-      { id: '4', name: 'Testovací Cyril', grp: '2. třída', pin: '1234', ok: false }
+      { id: '1', name: 'Testovací Adam N.', grp: '8. třída', pin: '1234', ok: true },
+      { id: '2', name: 'Testovací Bára S.', grp: '3. třída', pin: '1234', ok: true },
+      { id: '3', name: 'Testovací Jana D.', grp: 'Zaměstnanci', pin: '1234', ok: true },
+      { id: '4', name: 'Testovací Cyril P.', grp: '2. třída', pin: '1234', ok: false }
     ],
     entries: [
       { id: 'e1', uid: '1', date: d, pts: 200 },
@@ -494,21 +491,21 @@ function initDb() {
     wall: [
       {
         id: 'w1', uid: '1',
-        text: 'Ukázkový příspěvek. Těšíme se na únorovou výzvu!',
+        text: 'Osmáci jedou na zlato! Dneska 100 angličáků bez kliku 💪',
         song: 'https://www.youtube.com/watch?v=btPJPFnesV4',
         photo: '',
         x: p0.x, y: p0.y, rot: p0.rot, color: '#fef08a', z: 1
       },
       {
         id: 'w2', uid: '2',
-        text: 'Toto je pouze testovací zpráva.',
+        text: 'Cvičíme doma celá rodina, i mladší brácha dělá dřepy!',
         song: '',
         photo: '',
         x: p1.x, y: p1.y, rot: p1.rot, color: '#bbf7d0', z: 2
       },
       {
         id: 'w3', uid: '3',
-        text: 'Testujeme zeď motivace.',
+        text: 'Držím všem třídám palce, každý pohyb se počítá!',
         song: '',
         photo: '',
         x: p2.x, y: p2.y, rot: p2.rot, color: '#bae6fd', z: 3
@@ -675,7 +672,7 @@ function render() {
     const icon = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : '';
     return '<tr class="' + rowCls + '">' +
       '<td><span class="rank-pill">' + (i + 1) + '</span></td>' +
-      '<td>' + icon + '<b>' + escAttr(u.name) + '</b></td>' +
+      '<td>' + icon + '<b>' + escAttr(publicName(u.name)) + '</b></td>' +
       '<td>' + escAttr(u.grp) + '</td>' +
       '<td><b>' + u.pts + '</b> <span style="color:#64748b; font-size:0.82rem;">(' + (u.pts * 2) + ' s)</span></td>' +
       '<td>' + md.badge + '</td>' +
@@ -782,6 +779,7 @@ function render() {
     label: d, val: byDate[d], note: byDate[d] + ' b'
   }));
   renderBarList('dayBars', dayList);
+  renderDetailedStats(okUsers,validEntries);
 
   const hintEl = document.getElementById('wallAdminHint');
   if (hintEl) {
@@ -792,7 +790,7 @@ function render() {
   if (wallBoard) {
     wallBoard.innerHTML = (db.wall || []).map(w => {
       const u = db.users.find(x => x.id === w.uid);
-      const author = u ? u.name : 'Účastník';
+      const author = u ? publicName(u.name) : 'Účastník';
       const grp = u ? u.grp : '';
       const photoHtml = w.photo ? '<img class="wall-photo" src="' + w.photo + '" alt="Fotka" />' : '';
       const safeSong = (w.song && /^https?:\/\//i.test(w.song)) ? escAttr(w.song) : '';
@@ -843,8 +841,8 @@ function render() {
     return '<tr>' +
       '<td>' + escAttr(e.date) + '</td>' +
       '<td>' + escAttr(u ? u.name : 'Neznámý účastník') + '</td>' +
-      '<td><b>' + Number(e.pts || 0) + '</b></td>' +
-      '<td><button type="button" class="btn-del" onclick="removeEntry(\'' + e.id + '\')">Smazat</button></td>' +
+      '<td><input class="mini" type="number" min="1" max="300" step="1" id="entryPts_' + e.id + '" value="' + Number(e.pts || 0) + '" style="width:85px"></td>' +
+      '<td><div class="act-group"><button type="button" class="btn-sec" onclick="editEntry(\'' + e.id + '\')">Uložit opravu</button><button type="button" class="btn-del" onclick="removeEntry(\'' + e.id + '\')">Smazat</button></div></td>' +
     '</tr>';
   }).join('') || '<tr><td colspan="4">Žádné záznamy.</td></tr>';
 
@@ -857,6 +855,63 @@ function render() {
       '<td><button type="button" class="btn-del" onclick="removeWallPost(\'' + w.id + '\')">Smazat</button></td>' +
     '</tr>';
   }).join('') || '<tr><td colspan="3">Žádné příspěvky na zdi.</td></tr>';
+}
+
+
+function editEntry(id) {
+  if (!isAdminLoggedIn) return;
+  const e = db.entries.find(x => x.id === id);
+  const input = document.getElementById('entryPts_' + id);
+  if (!e || !input) return;
+  const value = Number(input.value);
+  if (!Number.isInteger(value) || value < 1 || value > 300) { alert('Zadej celé číslo od 1 do 300.'); return; }
+  e.pts = value;
+  persist(); render();
+  alert('Bodový zápis byl opraven.');
+}
+function showStat(id, button) {
+  document.querySelectorAll('.stat-panel').forEach(p => p.classList.toggle('show',p.id==='stat-'+id));
+  document.querySelectorAll('.stat-tab').forEach(b => b.classList.toggle('active',b===button));
+}
+function publicName(name) {
+  const parts = String(name || '').trim().split(/\s+/);
+  if (parts.length < 2) return parts[0] || 'Účastník';
+  if (parts[0] === 'Testovací') return parts.slice(0,2).join(' ') + ' ' + (parts[2] || '').slice(0,1) + '.';
+  return parts[0] + ' ' + parts[parts.length-1].charAt(0).toUpperCase() + '.';
+}
+function statDate(offset) {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Prague',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+  const v = Object.fromEntries(parts.map(p=>[p.type,p.value]));
+  const utc = new Date(Date.UTC(Number(v.year),Number(v.month)-1,Number(v.day)));
+  utc.setUTCDate(utc.getUTCDate()+offset);
+  return utc.toISOString().slice(0,10);
+}
+function periodPoints(uid, days) {
+  const from = statDate(1-days), to = statDate(0);
+  return db.entries.filter(e=>e.uid===uid && e.date>=from && e.date<=to).reduce((a,e)=>a+Number(e.pts||0),0);
+}
+function statCard(title, rows, unit=' b') {
+  return '<div class="stat-card"><h3>'+escAttr(title)+'</h3>' +
+    (rows.length ? rows.map((r,i)=>'<div class="bar-row"><span class="bar-lbl">'+(i+1)+'. '+escAttr(r.label)+'</span><div class="bar-bg"><div class="bar-in" style="width:'+Math.round(100*r.val/Math.max(1,rows[0].val))+'%"></div></div><span class="bar-num">'+escAttr(String(r.val))+unit+'</span></div>').join('') : '<p>Zatím žádná data.</p>')+'</div>';
+}
+function renderDetailedStats(users, entries) {
+  const top = (arr,n=5) => arr.filter(x=>x.val>0).sort((a,b)=>b.val-a.val || a.label.localeCompare(b.label,'cs')).slice(0,n);
+  const per = (days) => users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:periodPoints(u.id,days)}));
+  const activeDates = uid => new Set(entries.filter(e=>e.uid===uid && e.pts>0).map(e=>e.date));
+  const streak = dates => { let best=0,cur=0,last=''; [...dates].sort().forEach(d=>{const previous=new Date(d+'T00:00:00Z');previous.setUTCDate(previous.getUTCDate()-1);cur=last===previous.toISOString().slice(0,10)?cur+1:1;best=Math.max(best,cur);last=d;});return best; };
+  const records = users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:Math.max(0,...entries.filter(e=>e.uid===u.id).map(e=>Number(e.pts||0)))}));
+  const improvements=users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:periodPoints(u.id,7)-db.entries.filter(e=>e.uid===u.id && e.date>=statDate(-13) && e.date<=statDate(-7)).reduce((a,e)=>a+Number(e.pts||0),0)}));
+  document.getElementById('peopleStats').innerHTML=statCard('Nejvíce bodů celkem',top(users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:u.pts}))))+statCard('Nejvíce bodů za poslední 3 dny',top(per(3)))+statCard('Nejvíce bodů za posledních 7 dní',top(per(7)))+statCard('Největší zlepšení oproti předchozím 7 dnům',top(improvements))+statCard('Nejvíce aktivních dní',top(users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:activeDates(u.id).size}))), ' dní')+statCard('Nejlepší jednodenní výkon',top(records))+statCard('Nejdelší série aktivních dní',top(users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:streak(activeDates(u.id))}))), ' dní');
+  const classRows=ALL_GRPS.map(g=>{const m=users.filter(u=>u.grp===g);const sum=m.reduce((a,u)=>a+u.pts,0);return {label:g,count:m.length,sum,avg:m.length?sum/m.length:0,three:m.reduce((a,u)=>a+periodPoints(u.id,3),0),seven:m.reduce((a,u)=>a+periodPoints(u.id,7),0),medals:m.filter(u=>u.pts>=limits(u.grp)[0]).length};}).filter(c=>c.count);
+  const classTop=(key,avg=false)=>top(classRows.map(c=>({label:c.label,val:avg?Math.round(c[key]/c.count*10)/10:c[key]})),10);
+  document.getElementById('classStats').innerHTML=statCard('Průměr bodů na účastníka',classTop('sum',true))+statCard('Za poslední 3 dny · průměr na účastníka',classTop('three',true))+statCard('Za posledních 7 dní · průměr na účastníka',classTop('seven',true))+statCard('Celkový počet bodů tříd',classTop('sum'))+statCard('Nejvíce zapojených účastníků',classTop('count'),' osob')+statCard('Počet účastníků s plaketou',classTop('medals'),' osob');
+  const gold=users.filter(u=>u.pts>=limits(u.grp)[2]).length, silver=users.filter(u=>u.pts>=limits(u.grp)[1]&&u.pts<limits(u.grp)[2]).length,bronze=users.filter(u=>u.pts>=limits(u.grp)[0]&&u.pts<limits(u.grp)[1]).length;
+  const close=users.filter(u=>{const l=limits(u.grp);return l.some(t=>t>u.pts&&t-u.pts<=200);}).length;
+  document.getElementById('medalStats').innerHTML='<div class="kpi-grid"><div class="kpi"><div class="kpi-lbl">Alespoň bronz</div><div class="kpi-val">'+(users.length?Math.round((gold+silver+bronze)/users.length*100):0)+' %</div></div><div class="kpi"><div class="kpi-lbl">Do 200 bodů od další mety</div><div class="kpi-val">'+close+'</div></div><div class="kpi"><div class="kpi-lbl">Zlaté plakety</div><div class="kpi-val">'+gold+'</div></div></div>'+statCard('Plakety podle tříd',classTop('medals'),' osob');
+  const daily={};entries.forEach(e=>daily[e.date]=(daily[e.date]||0)+Number(e.pts||0));
+  const best=Object.entries(daily).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('schoolExtras').innerHTML='<div class="kpi-grid"><div class="kpi"><div class="kpi-lbl">Body za poslední 3 dny</div><div class="kpi-val">'+users.reduce((a,u)=>a+periodPoints(u.id,3),0)+'</div></div><div class="kpi"><div class="kpi-lbl">Body za posledních 7 dní</div><div class="kpi-val">'+users.reduce((a,u)=>a+periodPoints(u.id,7),0)+'</div></div><div class="kpi"><div class="kpi-lbl">Aktivní za 7 dní</div><div class="kpi-val">'+users.filter(u=>periodPoints(u.id,7)>0).length+'</div></div><div class="kpi"><div class="kpi-lbl">Nejaktivnější den</div><div class="kpi-val">'+(best?best[1]+' b':'—')+'</div><div class="kpi-sub">'+(best?best[0]:'Zatím bez dat')+'</div></div></div>';
 }
 
 /* Přetahování bublin administrátorem */
@@ -971,7 +1026,7 @@ function addWallPost() {
 
   if (!uid) { msg.className = 'msg-err'; msg.textContent = 'Nejprve vyber třídu a své jméno.'; return; }
   if (!u || u.pin !== pin) { msg.className = 'msg-err'; msg.textContent = 'Chybný PIN.'; return; }
-  if (file) { msg.className = 'msg-err'; msg.textContent = 'Nahrávání fotografií bude dostupné až po zabezpečení ostré verze.'; return; }
+  if (file) { msg.className='msg-err'; msg.textContent='Fotografie bude možné přidávat až v zabezpečené verzi.'; return; }
   if (!text && !file && !song) { msg.className = 'msg-err'; msg.textContent = 'Napiš vzkaz, vlož písničku nebo vyber fotku.'; return; }
   if (song && !/^https?:\/\//i.test(song)) { msg.className = 'msg-err'; msg.textContent = 'Odkaz na písničku musí začínat https://'; return; }
 
@@ -1045,7 +1100,7 @@ function addPts() {
   const msg = document.getElementById('addMsg');
   if (!uid) { msg.className = 'msg-err'; msg.textContent = 'Nejprve vyber třídu a své jméno.'; return; }
   if (!u || u.pin !== pin) { msg.className = 'msg-err'; msg.textContent = 'Chybný PIN.'; return; }
-  if (!Number.isInteger(pts) || pts < 1 || pts > 300) { msg.className = 'msg-err'; msg.textContent = 'Zadej celé číslo od 1 do 300.'; return; }
+  if (!Number.isInteger(pts) || pts < 1 || pts > 300) { msg.className = 'msg-err'; msg.textContent = 'Zadej celé body 1–300.'; return; }
   if (db.entries.some(e => e.uid === uid && e.date === d)) { msg.className = 'msg-err'; msg.textContent = 'Dnes už máš zapsáno.'; return; }
   db.entries.push({ id: String(Date.now()), uid, date: d, pts });
   persist();
@@ -1063,7 +1118,7 @@ function regUser() {
   const code = document.getElementById('rCode').value.trim().toUpperCase();
   const msg = document.getElementById('regMsg');
   if (code !== 'BLATNICE') { msg.className = 'msg-err'; msg.textContent = 'Špatný kód školy.'; return; }
-  if (db.users.some(u => u.grp === grp && u.name.toLocaleLowerCase('cs') === name.toLocaleLowerCase('cs'))) { msg.className = 'msg-err'; msg.textContent = 'Toto jméno už je ve třídě registrováno.'; return; }
+  if (db.users.some(u => u.grp===grp && u.name.toLowerCase()===name.toLowerCase())) { msg.className='msg-err'; msg.textContent='Toto jméno je ve třídě již registrováno.'; return; }
   if (name.length < 2 || !/^\d{4}$/.test(pin)) { msg.className = 'msg-err'; msg.textContent = 'Zadej jméno a 4místný PIN.'; return; }
   db.users.push({ id: String(Date.now()), name, grp, pin, ok: false });
   persist();
@@ -1136,10 +1191,10 @@ function admAddEntry() {
   const date = document.getElementById('admEntryDate').value || todayStr();
   const pts = Number(document.getElementById('admEntryPts').value);
   if (!uid || !Number.isInteger(pts) || pts < 1 || pts > 300) {
-    alert('Vyber účastníka a zadej celé body (1–300).');
+    alert('Vyber účastníka a zadej body (1–300).');
     return;
   }
-  if (db.entries.some(e => e.uid === uid && e.date === date)) { alert('Pro tento den už existuje zápis. Nejdřív jej smaž.'); return; }
+  if (db.entries.some(e => e.uid === uid && e.date === date)) { alert('Pro tento den už zápis existuje. Uprav ho v tabulce.'); return; }
   db.entries.push({ id: String(Date.now()), uid, date, pts });
   persist();
   document.getElementById('admEntryPts').value = '';
