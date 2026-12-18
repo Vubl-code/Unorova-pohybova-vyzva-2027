@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Únorová pohybová výzva 2027 – ZŠ Blatnice</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      line-height: 1.45;
+    }
+    .overlay {
+      min-height: 100vh;
+      background: rgba(241, 245, 249, 0.88);
+      padding-bottom: 48px;
+      transition: background 0.2s ease;
+    }
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #2563eb 100%);
+      color: #fff;
+      padding: 20px 0;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 14px; }
+    .brand { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .logo-box {
+      background: #fff; color: #0f172a; padding: 6px 12px; border-radius: 14px;
+      font-weight: 800; min-height: 82px; min-width: 120px;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+    }
+    .logo-box img { max-height: 76px; max-width: 240px; width: auto; height: auto; display: block; border-radius: 8px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+    .navbtn {
+      padding: 9px 15px; border-radius: 999px; border: 1px solid #cbd5e1;
+      background: rgba(255,255,255,0.95); color: #0f172a; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .navbtn:hover { border-color: #1d4ed8; transform: translateY(-1px); }
+    .navbtn.active {
+      background: #1d4ed8; color: #fff; border-color: #1d4ed8;
+      box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28);
+    }
+    .box {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    h2 { margin: 0 0 12px; font-size: 1.25rem; }
+    h3 { margin: 18px 0 10px; font-size: 1.05rem; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+    th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: #475569; background: #f8fafc; }
+    tr.top-1 td:first-child { font-weight: 800; color: #b45309; }
+    tr.top-1 { background: #fffbeb; }
+    tr.top-2 { background: #f8fafc; }
+    tr.top-3 { background: #fff7ed; }
+    .rank-pill {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 28px; height: 28px; padding: 0 6px; border-radius: 999px;
+      font-weight: 800; font-size: 0.85rem; background: #e2e8f0; color: #1e293b;
+    }
+    .top-1 .rank-pill { background: #fef08a; color: #854d0e; }
+    .top-2 .rank-pill { background: #e2e8f0; color: #334155; }
+    .top-3 .rank-pill { background: #fed7aa; color: #9a3412; }
+
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .b-none { background: #f1f5f9; color: #64748b; }
+    .b-bronz { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+    .b-stribr { background: #e2e8f0; color: #1e293b; border: 1px solid #cbd5e1; }
+    .b-zlato { background: #fef08a; color: #854d0e; border: 1px solid #facc15; }
+
+    .prog-track {
+      width: 140px; height: 9px; background: #e2e8f0; border-radius: 999px;
+      overflow: hidden; margin-bottom: 4px;
+    }
+    .prog-fill {
+      height: 100%; background: linear-gradient(90deg, #2563eb, #0ea5e9);
+      border-radius: 999px; transition: width 0.25s ease;
+    }
+    .prog-fill.gold { background: linear-gradient(90deg, #eab308, #f59e0b); }
+    .prog-sub { font-size: 0.78rem; color: #475569; }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+      padding: 14px;
+    }
+    .kpi-lbl { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+    .kpi-val { font-size: 1.4rem; font-weight: 800; color: #0f172a; margin-top: 4px; }
+    .kpi-sub { font-size: 0.78rem; color: #475569; margin-top: 2px; }
+
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .bar-lbl { width: 155px; font-size: 0.88rem; font-weight: 600; flex-shrink: 0; }
+    .bar-bg { flex: 1; height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .bar-in { height: 100%; background: #1d4ed8; border-radius: 999px; }
+    .bar-num { width: 110px; text-align: right; font-size: 0.85rem; font-weight: 700; flex-shrink: 0; }
+
+    /* Zeď motivace */
+    .wall-board {
+      position: relative;
+      width: 100%;
+      height: 760px;
+      border-radius: 16px;
+      border: 2px dashed #94a3b8;
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
+      overflow: hidden;
+      margin-top: 14px;
+    }
+    .wall-note {
+      position: absolute;
+      width: 215px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      border: 2px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, left 0.2s ease, top 0.2s ease;
+    }
+    .wall-note.admin-drag {
+      cursor: grab;
+    }
+    .wall-note.admin-drag:active,
+    .wall-note.dragging {
+      cursor: grabbing;
+      transition: none !important;
+      box-shadow: 0 18px 34px rgba(15, 23, 42, 0.28);
+      transform: scale(1.04) rotate(0deg) !important;
+    }
+    .wall-note:hover {
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.24);
+      transform: scale(1.04) rotate(0deg) !important;
+    }
+    .wall-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #1e293b;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.1);
+      padding-bottom: 4px;
+    }
+    .wall-grp {
+      font-weight: 600;
+      opacity: 0.75;
+      font-size: 0.72rem;
+    }
+    .wall-text {
+      font-size: 0.9rem;
+      color: #0f172a;
+      word-wrap: break-word;
+    }
+    .wall-photo {
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 8px;
+      display: block;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      pointer-events: none;
+    }
+    .wall-song {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: #1d4ed8;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid rgba(29, 78, 216, 0.25);
+    }
+    .wall-song:hover { background: #fff; text-decoration: underline; }
+
+    input, select, button.go, button.btn-sec, button.btn-del {
+      padding: 8px 10px; border-radius: 8px; border: 1px solid #94a3b8; font-size: 0.95rem;
+    }
+    input.mini, select.mini { padding: 5px 7px; font-size: 0.85rem; }
+    button.go { background: #1d4ed8; color: #fff; border: none; font-weight: 700; cursor: pointer; }
+    button.go:hover { background: #1e40af; }
+    button.btn-sec { background: #e2e8f0; color: #0f172a; border: none; font-weight: 600; cursor: pointer; padding: 6px 10px; font-size: 0.85rem; }
+    button.btn-del { background: #fee2e2; color: #b91c1c; border: none; font-weight: 600; cursor: pointer; padding: 6px 10px; font-size: 0.85rem; }
+    .act-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .msg-ok { color: #15803d; font-weight: 600; margin-top: 8px; }
+    .msg-err { color: #b91c1c; font-weight: 600; margin-top: 8px; }
+    .sec { display: none; }
+    .sec.show { display: block; }
+    .demo-banner { margin: 16px 0 10px; padding: 12px 15px; background: #fff7ed; border: 2px solid #f59e0b; border-radius: 12px; color: #78350f; }
+    :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+    @media (max-width: 650px) {
+      header { padding: 15px 0; }
+      .brand { gap: 10px; }
+      .brand h1 { font-size: 1.25rem !important; }
+      .logo-box { min-height: 55px; min-width: 90px; }
+      .logo-box img { max-height: 55px; max-width: 125px; }
+      nav { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 7px; }
+      .navbtn { padding: 10px 6px; font-size: .84rem; border-radius: 12px; }
+      .box { padding: 12px; }
+      th, td { padding: 8px 6px; font-size: .83rem; }
+      .bar-row { flex-wrap: wrap; gap: 5px; }
+      .bar-lbl { width: 100%; }
+      .bar-num { width: 90px; }
+      .wall-board { height: 650px; }
+      .wall-note { width: min(215px, 75%); }
+      input, select { max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="overlay" id="pageOverlay">
+  <header>
+    <div class="wrap brand">
+      <div class="logo-box" id="logoBox">ZŠ Blatnice</div>
+      <div>
+        <h1 style="margin:0; font-size:1.55rem; letter-spacing:-0.01em;">Únorová pohybová výzva 2027</h1>
+        <div style="font-size:1.02rem; opacity:0.95; margin-top:2px;">ZŠ Blatnice • 1.–28. února 2027</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="demo-banner" role="status"><strong>TESTOVACÍ VERZE</strong> · Zatím bez společné databáze. Změny se ukládají jen v tomto prohlížeči. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Ukázkové účty používají PIN 1234.</div>
+    <nav id="mainNav">
+      <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
+      <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
+      <button type="button" class="navbtn" onclick="showSec('sec-cls', this)">Třídy</button>
+      <button type="button" class="navbtn" onclick="showSec('sec-st', this)">Statistiky</button>
+      <button type="button" class="navbtn" onclick="showSec('sec-wall', this)">Zeď motivace</button>
+      <button type="button" class="navbtn" onclick="showSec('sec-rules', this)">Pravidla a cviky</button>
+      <button type="button" class="navbtn" onclick="showSec('sec-adm', this)">Správa učitele</button>
+    </nav>
+
+    <div id="sec-lb" class="sec show box">
+      <h2>Žebříček jednotlivců</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jméno</th>
+              <th>Třída</th>
+              <th>Body</th>
+              <th>Plaketa</th>
+              <th>Postup a zbývá do další mety</th>
+            </tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sec-add" class="sec box">
+      <h2>Denní zápis bodů</h2>
+      <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="uGrpFilter" onchange="syncUserSelects()">
+          <option value="">-- Vyber třídu --</option>
+        </select>
+        <select id="uSel"></select>
+        <input id="uPin" type="password" maxlength="4" placeholder="Testovací PIN" style="width:120px;" />
+        <input id="uPts" type="number" min="1" max="300" step="1" placeholder="Body (max. 300)" style="width:120px;" />
+        <button type="button" class="go" onclick="addPts()">Uložit body</button>
+      </p>
+      <div id="addMsg"></div>
+      <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
+      <h3>Zkušební registrace (testovací kód: BLATNICE)</h3>
+      <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input id="rName" type="text" placeholder="Jméno a iniciála" />
+        <select id="rGrp">
+          <option>1. třída</option><option>2. třída</option><option>3. třída</option>
+          <option>4. třída</option><option>5. třída</option><option>6. třída</option>
+          <option>7. třída</option><option>8. třída</option><option>9. třída</option>
+          <option>Zaměstnanci</option>
+        </select>
+        <input id="rPin" type="password" maxlength="4" placeholder="Nový PIN" style="width:120px;" />
+        <input id="rCode" type="text" placeholder="Kód BLATNICE" style="width:130px;" />
+        <button type="button" class="go" onclick="regUser()">Registrovat</button>
+      </p>
+      <div id="regMsg"></div>
+    </div>
+
+    <div id="sec-cls" class="sec box">
+      <h2>Pořadí a statistiky tříd</h2>
+      <div class="kpi-grid" id="clsKpiGrid"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Třída</th>
+              <th>Účastníci</th>
+              <th>Celkem bodů</th>
+              <th>Průměr / žák</th>
+              <th>Čas cvičení celkem</th>
+              <th>Průměrný čas / žák</th>
+              <th>Srovnání průměru</th>
+            </tr>
+          </thead>
+          <tbody id="clsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="sec-st" class="sec box">
+      <h2>Statistiky školy</h2>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <p id="stSummary" style="font-weight:600;"></p>
+      <h3>Rozdělení bodů podle kategorií</h3>
+      <div id="catBars"></div>
+      <h3>Získané plakety účastníků</h3>
+      <div id="medalBars"></div>
+      <h3>Denní aktivita (poslední dny se zápisy)</h3>
+      <div id="dayBars"></div>
+    </div>
+
+    <div id="sec-wall" class="sec box">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <h2 style="margin:0;">Zeď motivace</h2>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span id="wallAdminHint" style="font-size:0.82rem; color:#15803d; font-weight:700;"></span>
+          <button type="button" class="btn-sec" onclick="shuffleWall()">Rozházet bubliny</button>
+        </div>
+      </div>
+      <p style="color:#475569; font-size:0.92rem; margin:6px 0 12px;">
+        Pošli ostatním vzkaz, fotku ze cvičení nebo odkaz na motivační písničku. Kliknutím vytáhneš bublinu dopředu – jako přihlášený správce je můžeš i přetahovat po zdi.
+      </p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0;">
+        <select id="wGrpFilter" onchange="syncUserSelects()">
+          <option value="">-- Třída --</option>
+        </select>
+        <select id="wUser"></select>
+        <input id="wPin" type="password" maxlength="4" placeholder="PIN" style="width:90px;" />
+        <input id="wText" type="text" maxlength="160" placeholder="Vzkaz nebo motivace (max. 160 znaků)..." style="flex:1; min-width:200px;" />
+        <input id="wSong" type="url" placeholder="Odkaz na písničku (volitelné)" style="width:195px;" />
+        <label class="btn-sec" style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+          <span>📷 Fotka (až v ostré verzi)</span>
+          <input id="wPhoto" type="file" accept="image/*" disabled style="display:none;" onchange="updatePhotoLabel()" />
+        </label>
+        <span id="wPhotoLbl" style="font-size:0.8rem; color:#475569;"></span>
+        <button type="button" class="go" onclick="addWallPost()">Přidat na zeď</button>
+      </div>
+      <div id="wallMsg"></div>
+      <div class="wall-board" id="wallBoard"></div>
+    </div>
+
+    <div id="sec-rules" class="sec box">
+      <h2>Pravidla a cviky</h2>
+      <p><b>Bodování cviků:</b> Dřep = 1 b • Klik = 1 b • Sed-leh = 1 b • <b>Angličák (bez kliku) = 2 b</b>.</p>
+      <p>1 bod odpovídá zhruba 2 sekundám pohybu. V této testovací verzi lze zapsat body nejvýše 1× denně za aktuální den, maximálně 300 bodů. Konečná pravidla ještě společně schválíme.</p>
+      <p><b>Limity pro plakety:</b> 1.–5. třída (Bronz 1 000, Stříbro 1 500, Zlato 2 000 b) • 6.–9. třída a zaměstnanci (Bronz 1 500, Stříbro 2 000, Zlato 3 000 b).</p>
+      <ul>
+        <li><a href="https://www.youtube.com/watch?v=aclHkVaku9U" target="_blank" rel="noopener">Dřep – ukázkové video</a></li>
+        <li><a href="https://www.youtube.com/watch?v=IODxDxX7oi4" target="_blank" rel="noopener">Klik – ukázkové video</a></li>
+        <li><a href="https://www.youtube.com/watch?v=1fbU_MkV7NE" target="_blank" rel="noopener">Sed-leh – ukázkové video</a></li>
+        <li><a href="https://www.youtube.com/watch?v=ii6pumFwQbE" target="_blank" rel="noopener">Angličák – ukázkové video (cvičíme angličák bez kliku)</a></li>
+      </ul>
+    </div>
+
+    <div id="sec-adm" class="sec box">
+      <h2>Správa učitele</h2>
+      <div id="admLogin">
+        <input id="admPin" type="password" placeholder="Testovací PIN správce" style="width:140px;" />
+        <button type="button" class="go" onclick="loginAdm()">Přihlásit</button>
+      </div>
+      <div id="admBox" style="display:none; margin-top:12px;">
+        <h3>Čekající registrace</h3>
+        <div class="tbl-wrap">
+          <table><thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Akce</th></tr></thead><tbody id="pendBody"></tbody></table>
+        </div>
+
+        <h3>Účastníci (úprava jména, třídy, PINu a odstranění)</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Body</th><th>Akce</th></tr></thead>
+            <tbody id="usersBody"></tbody>
+          </table>
+        </div>
+
+        <h3>Denní zápisy bodů (smazání nebo ruční přidání)</h3>
+        <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <select id="admEntryUser"></select>
+          <input id="admEntryDate" type="date" />
+          <input id="admEntryPts" type="number" min="1" max="300" step="1" placeholder="Body" style="width:110px;" />
+          <button type="button" class="go" onclick="admAddEntry()">Přidat zápis</button>
+        </p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Datum</th><th>Účastník</th><th>Body</th><th>Akce</th></tr></thead>
+            <tbody id="entriesBody"></tbody>
+          </table>
+        </div>
+
+        <h3>Příspěvky na zdi motivace (kontrola a mazání)</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Autor</th><th>Vzkaz / příloha</th><th>Akce</th></tr></thead>
+            <tbody id="admWallBody"></tbody>
+          </table>
+        </div>
+
+        <h3>Logo, podkladový obrázek a závoj</h3>
+        <p>Logo: <input id="fLogo" type="file" accept="image/*" /></p>
+        <p>Podklad: <input id="fBg" type="file" accept="image/*" /></p>
+        <p style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <span>Síla závoje nad podkladem (%):</span>
+          <input id="fVeil" type="range" min="40" max="98" step="1" style="width:160px;" oninput="previewVeil()" />
+          <span id="veilVal">88%</span>
+        </p>
+        <p style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="go" onclick="saveImgs()">Uložit vzhled</button>
+          <button type="button" class="btn-sec" onclick="clearImgs()">Smazat obrázky</button>
+        </p>
+        <div id="imgMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'zs_blatnice_2027_demo_v1';
+const ALL_GRPS = ['1. třída','2. třída','3. třída','4. třída','5. třída','6. třída','7. třída','8. třída','9. třída','Zaměstnanci'];
+const BUBBLE_COLORS = ['#fef08a', '#bae6fd', '#bbf7d0', '#fed7aa', '#fbcfe8', '#ddd6fe', '#fecdd3'];
+
+let isAdminLoggedIn = false;
+let dragState = null;
+
+function todayStr() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Prague' }).format(new Date());
+}
+
+function formatDuration(totalSec) {
+  const s = Math.max(0, Math.round(totalSec));
+  if (s < 60) return s + ' s';
+  const mins = Math.floor(s / 60);
+  const remSec = s % 60;
+  if (mins < 60) return mins + ' min' + (remSec ? ' ' + remSec + ' s' : '');
+  const hrs = Math.floor(mins / 60);
+  const remMin = mins % 60;
+  return hrs + ' h ' + remMin + ' min';
+}
+
+/* Rozhození bublin po ploše */
+function randomWallPos() {
+  return {
+    x: Number((2 + Math.random() * 72).toFixed(1)),
+    y: Math.round(16 + Math.random() * 470),
+    rot: Math.floor(-9 + Math.random() * 19)
+  };
+}
+
+function initDb() {
+  const d = todayStr();
+  const p0 = randomWallPos();
+  const p1 = randomWallPos();
+  const p2 = randomWallPos();
+  return {
+    logo: '', bg: '', veil: 88,
+    users: [
+      { id: '1', name: 'Testovací Adam', grp: '8. třída', pin: '1234', ok: true },
+      { id: '2', name: 'Testovací Bára', grp: '3. třída', pin: '1234', ok: true },
+      { id: '3', name: 'Testovací učitel', grp: 'Zaměstnanci', pin: '1234', ok: true },
+      { id: '4', name: 'Testovací Cyril', grp: '2. třída', pin: '1234', ok: false }
+    ],
+    entries: [
+      { id: 'e1', uid: '1', date: d, pts: 200 },
+      { id: 'e2', uid: '2', date: d, pts: 150 },
+      { id: 'e3', uid: '3', date: d, pts: 180 }
+    ],
+    wall: [
+      {
+        id: 'w1', uid: '1',
+        text: 'Ukázkový příspěvek. Těšíme se na únorovou výzvu!',
+        song: 'https://www.youtube.com/watch?v=btPJPFnesV4',
+        photo: '',
+        x: p0.x, y: p0.y, rot: p0.rot, color: '#fef08a', z: 1
+      },
+      {
+        id: 'w2', uid: '2',
+        text: 'Toto je pouze testovací zpráva.',
+        song: '',
+        photo: '',
+        x: p1.x, y: p1.y, rot: p1.rot, color: '#bbf7d0', z: 2
+      },
+      {
+        id: 'w3', uid: '3',
+        text: 'Testujeme zeď motivace.',
+        song: '',
+        photo: '',
+        x: p2.x, y: p2.y, rot: p2.rot, color: '#bae6fd', z: 3
+      }
+    ]
+  };
+}
+
+let db = initDb();
+try {
+  const raw = localStorage.getItem(DB_KEY);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    db = Object.assign(initDb(), parsed);
+    if (!Array.isArray(db.wall)) db.wall = initDb().wall;
+  }
+} catch (e) {}
+
+function persist() {
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {
+    alert('Úložiště prohlížeče je plné – zkus smazat starší fotku nebo zmenšit pozadí.');
+  }
+}
+
+function escAttr(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function applyAppearance() {
+  const lb = document.getElementById('logoBox');
+  lb.innerHTML = db.logo ? '<img src="' + db.logo + '" alt="Logo" />' : 'ZŠ Blatnice';
+  document.body.style.backgroundImage = db.bg ? 'url("' + db.bg + '")' : '';
+  const v = Number(db.veil ?? 88) / 100;
+  document.getElementById('pageOverlay').style.background = 'rgba(241, 245, 249, ' + v + ')';
+  const slider = document.getElementById('fVeil');
+  const lbl = document.getElementById('veilVal');
+  if (slider) slider.value = Math.round(v * 100);
+  if (lbl) lbl.textContent = Math.round(v * 100) + '%';
+}
+
+function previewVeil() {
+  const val = Number(document.getElementById('fVeil').value || 88);
+  document.getElementById('veilVal').textContent = val + '%';
+  document.getElementById('pageOverlay').style.background = 'rgba(241, 245, 249, ' + (val / 100) + ')';
+}
+
+function showSec(id, btn) {
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('show'));
+  document.getElementById(id).classList.add('show');
+  document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  render();
+}
+
+function limits(grp) {
+  const first = ['1. třída','2. třída','3. třída','4. třída','5. třída'].includes(grp);
+  return first ? [1000, 1500, 2000] : [1500, 2000, 3000];
+}
+
+function medalDetail(pts, grp) {
+  const [b, s, g] = limits(grp);
+  if (pts >= g) {
+    return { badge: '<span class="badge b-zlato">Zlato</span>', pct: 100, isGold: true, text: 'Max. meta splněna (' + g + ' b)' };
+  }
+  if (pts >= s) {
+    const pct = Math.max(0, Math.min(100, Math.round(((pts - s) / (g - s)) * 100)));
+    return { badge: '<span class="badge b-stribr">Stříbro</span>', pct, isGold: false, text: 'Do zlata zbývá ' + (g - pts) + ' b' };
+  }
+  if (pts >= b) {
+    const pct = Math.max(0, Math.min(100, Math.round(((pts - b) / (s - b)) * 100)));
+    return { badge: '<span class="badge b-bronz">Bronz</span>', pct, isGold: false, text: 'Do stříbra zbývá ' + (s - pts) + ' b' };
+  }
+  const pct = Math.max(0, Math.min(100, Math.round((pts / b) * 100)));
+  return { badge: '<span class="badge b-none">Bez plakety</span>', pct, isGold: false, text: 'Do bronzu zbývá ' + (b - pts) + ' b' };
+}
+
+function ptsOf(uid) {
+  return db.entries.filter(e => e.uid === uid).reduce((a, b) => a + Number(b.pts || 0), 0);
+}
+
+function renderBarList(containerId, items, colorClass) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  if (!items.length) {
+    el.innerHTML = '<div style="color:#64748b; font-size:0.9rem;">Zatím žádná data.</div>';
+    return;
+  }
+  const maxVal = Math.max(1, ...items.map(x => x.val));
+  el.innerHTML = items.map(x => {
+    const w = Math.max(2, Math.round((x.val / maxVal) * 100));
+    return '<div class="bar-row">' +
+      '<div class="bar-lbl">' + escAttr(x.label) + '</div>' +
+      '<div class="bar-bg"><div class="bar-in ' + (colorClass || '') + '" style="width:' + w + '%;"></div></div>' +
+      '<div class="bar-num">' + escAttr(x.note) + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function populateClassFilter(filterId, okUsers) {
+  const sel = document.getElementById(filterId);
+  if (!sel) return;
+  const cur = sel.value;
+  const activeGrps = ALL_GRPS.filter(g => okUsers.some(u => u.grp === g));
+  sel.innerHTML = '<option value="">-- Vyber třídu --</option>' +
+    '<option value="__ALL__">Všechny třídy (' + okUsers.length + ')</option>' +
+    activeGrps.map(g => {
+      const cnt = okUsers.filter(u => u.grp === g).length;
+      return '<option value="' + escAttr(g) + '">' + escAttr(g) + ' (' + cnt + ')</option>';
+    }).join('');
+  if (cur && (cur === '__ALL__' || activeGrps.includes(cur))) {
+    sel.value = cur;
+  }
+}
+
+function populateFilteredUsers(filterId, userSelectId, okUsers) {
+  const fSel = document.getElementById(filterId);
+  const uSel = document.getElementById(userSelectId);
+  if (!fSel || !uSel) return;
+  const grpVal = fSel.value;
+  const prevUser = uSel.value;
+
+  if (!grpVal) {
+    uSel.innerHTML = '<option value="">← Nejprve vyber třídu</option>';
+    return;
+  }
+  const filtered = (grpVal === '__ALL__' ? okUsers.slice() : okUsers.filter(u => u.grp === grpVal))
+    .sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+
+  if (!filtered.length) {
+    uSel.innerHTML = '<option value="">Žádný účastník ve třídě</option>';
+    return;
+  }
+  uSel.innerHTML = filtered.map(u => {
+    const label = grpVal === '__ALL__' ? (u.name + ' (' + u.grp + ')') : u.name;
+    return '<option value="' + escAttr(u.id) + '">' + escAttr(label) + '</option>';
+  }).join('');
+
+  if (prevUser && filtered.some(u => u.id === prevUser)) {
+    uSel.value = prevUser;
+  }
+}
+
+function syncUserSelects() {
+  const okUsers = db.users.filter(u => u.ok);
+  populateFilteredUsers('uGrpFilter', 'uSel', okUsers);
+  populateFilteredUsers('wGrpFilter', 'wUser', okUsers);
+}
+
+function render() {
+  applyAppearance();
+
+  const okUsers = db.users
+    .filter(u => u.ok)
+    .map(u => ({ ...u, pts: ptsOf(u.id) }))
+    .sort((a, b) => b.pts - a.pts);
+
+  document.getElementById('lbBody').innerHTML = okUsers.map((u, i) => {
+    const md = medalDetail(u.pts, u.grp);
+    const rowCls = i === 0 ? 'top-1' : i === 1 ? 'top-2' : i === 2 ? 'top-3' : '';
+    const icon = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : '';
+    return '<tr class="' + rowCls + '">' +
+      '<td><span class="rank-pill">' + (i + 1) + '</span></td>' +
+      '<td>' + icon + '<b>' + escAttr(u.name) + '</b></td>' +
+      '<td>' + escAttr(u.grp) + '</td>' +
+      '<td><b>' + u.pts + '</b> <span style="color:#64748b; font-size:0.82rem;">(' + (u.pts * 2) + ' s)</span></td>' +
+      '<td>' + md.badge + '</td>' +
+      '<td><div class="prog-track"><div class="prog-fill ' + (md.isGold ? 'gold' : '') + '" style="width:' + md.pct + '%;"></div></div><div class="prog-sub">' + md.text + '</div></td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="6">Žádní schválení účastníci.</td></tr>';
+
+  populateClassFilter('uGrpFilter', okUsers);
+  populateClassFilter('wGrpFilter', okUsers);
+  syncUserSelects();
+
+  const allUserOptions = okUsers
+    .slice()
+    .sort((a, b) => a.name.localeCompare(b.name, 'cs'))
+    .map(u => '<option value="' + escAttr(u.id) + '">' + escAttr(u.name) + ' (' + escAttr(u.grp) + ')</option>')
+    .join('');
+  document.getElementById('admEntryUser').innerHTML = allUserOptions;
+  const dateInp = document.getElementById('admEntryDate');
+  if (dateInp && !dateInp.value) dateInp.value = todayStr();
+
+  const cRows = ALL_GRPS.map(g => {
+    const ms = okUsers.filter(u => u.grp === g);
+    const sum = ms.reduce((a, b) => a + b.pts, 0);
+    const avg = ms.length ? (sum / ms.length) : 0;
+    const totalSec = sum * 2;
+    const avgSec = avg * 2;
+    return { g, cnt: ms.length, sum, avg, totalSec, avgSec };
+  }).sort((a, b) => b.avg - a.avg || b.sum - a.sum);
+
+  const activeClasses = cRows.filter(c => c.cnt > 0);
+  const bestAvgCls = activeClasses[0] || null;
+  const bestTimeCls = activeClasses.slice().sort((a, b) => b.totalSec - a.totalSec)[0] || null;
+  const mostUsersCls = activeClasses.slice().sort((a, b) => b.cnt - a.cnt)[0] || null;
+
+  document.getElementById('clsKpiGrid').innerHTML =
+    '<div class="kpi"><div class="kpi-lbl">1. místo (průměr / žák)</div><div class="kpi-val">' + (bestAvgCls ? escAttr(bestAvgCls.g) : '—') + '</div><div class="kpi-sub">' + (bestAvgCls ? bestAvgCls.avg.toFixed(1) + ' b (' + formatDuration(bestAvgCls.avgSec) + ' / žák)' : 'Zatím bez dat') + '</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Nejdelší čas cvičení</div><div class="kpi-val">' + (bestTimeCls ? escAttr(bestTimeCls.g) : '—') + '</div><div class="kpi-sub">' + (bestTimeCls ? formatDuration(bestTimeCls.totalSec) + ' (' + bestTimeCls.sum + ' b)' : 'Zatím bez dat') + '</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Nejvíce zapojených</div><div class="kpi-val">' + (mostUsersCls ? escAttr(mostUsersCls.g) : '—') + '</div><div class="kpi-sub">' + (mostUsersCls ? mostUsersCls.cnt + ' účastníků' : 'Zatím bez dat') + '</div></div>';
+
+  const maxAvg = Math.max(1, ...cRows.map(c => c.avg));
+  document.getElementById('clsBody').innerHTML = cRows.map((c, i) => {
+    const w = Math.round((c.avg / maxAvg) * 100);
+    const rowCls = i === 0 && c.avg > 0 ? 'top-1' : i === 1 && c.avg > 0 ? 'top-2' : i === 2 && c.avg > 0 ? 'top-3' : '';
+    const icon = i === 0 && c.avg > 0 ? '🥇 ' : i === 1 && c.avg > 0 ? '🥈 ' : i === 2 && c.avg > 0 ? '🥉 ' : '';
+    return '<tr class="' + rowCls + '">' +
+      '<td><span class="rank-pill">' + (i + 1) + '</span></td>' +
+      '<td>' + icon + '<b>' + escAttr(c.g) + '</b></td>' +
+      '<td>' + c.cnt + '</td>' +
+      '<td>' + c.sum + '</td>' +
+      '<td><b>' + c.avg.toFixed(1) + '</b></td>' +
+      '<td>' + formatDuration(c.totalSec) + '</td>' +
+      '<td><b>' + formatDuration(c.avgSec) + '</b></td>' +
+      '<td style="min-width:130px;"><div class="prog-track" style="width:120px;"><div class="prog-fill" style="width:' + w + '%;"></div></div></td>' +
+    '</tr>';
+  }).join('');
+
+  const totPts = okUsers.reduce((a, b) => a + b.pts, 0);
+  const sec = totPts * 2;
+  const mins = Math.round(sec / 60);
+  const hrs = (sec / 3600).toFixed(1);
+  const avgPerUser = okUsers.length ? (totPts / okUsers.length).toFixed(1) : '0.0';
+  const validEntries = db.entries.filter(e => okUsers.some(u => u.id === e.uid));
+
+  document.getElementById('kpiGrid').innerHTML =
+    '<div class="kpi"><div class="kpi-lbl">Schválení účastníci</div><div class="kpi-val">' + okUsers.length + '</div><div class="kpi-sub">Čekajících: ' + db.users.filter(u => !u.ok).length + '</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Celkem bodů</div><div class="kpi-val">' + totPts + '</div><div class="kpi-sub">Průměr: ' + avgPerUser + ' b / účastník</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Čas v pohybu</div><div class="kpi-val">' + mins + ' min</div><div class="kpi-sub">' + hrs + ' hod (' + sec + ' s)</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Počet zápisů</div><div class="kpi-val">' + validEntries.length + '</div><div class="kpi-sub">1 bod = 2 s pohybu</div></div>';
+
+  document.getElementById('stSummary').textContent =
+    'Schválených účastníků: ' + okUsers.length + ' • Celkem bodů: ' + totPts + ' • Čas v pohybu: ' + mins + ' min (' + sec + ' s).';
+
+  const g15 = okUsers.filter(u => ['1. třída','2. třída','3. třída','4. třída','5. třída'].includes(u.grp));
+  const g69 = okUsers.filter(u => ['6. třída','7. třída','8. třída','9. třída'].includes(u.grp));
+  const gSt = okUsers.filter(u => u.grp === 'Zaměstnanci');
+  const sumPts = arr => arr.reduce((a, b) => a + b.pts, 0);
+
+  renderBarList('catBars', [
+    { label: '1. stupeň (1.–5.)', val: sumPts(g15), note: sumPts(g15) + ' b (' + g15.length + ' os.)' },
+    { label: '2. stupeň (6.–9.)', val: sumPts(g69), note: sumPts(g69) + ' b (' + g69.length + ' os.)' },
+    { label: 'Zaměstnanci', val: sumPts(gSt), note: sumPts(gSt) + ' b (' + gSt.length + ' os.)' }
+  ]);
+
+  let mGold = 0, mSilver = 0, mBronze = 0, mNone = 0;
+  okUsers.forEach(u => {
+    const [b, s, g] = limits(u.grp);
+    if (u.pts >= g) mGold++;
+    else if (u.pts >= s) mSilver++;
+    else if (u.pts >= b) mBronze++;
+    else mNone++;
+  });
+  renderBarList('medalBars', [
+    { label: 'Zlato', val: mGold, note: mGold + '×' },
+    { label: 'Stříbro', val: mSilver, note: mSilver + '×' },
+    { label: 'Bronz', val: mBronze, note: mBronze + '×' },
+    { label: 'Bez plakety', val: mNone, note: mNone + '×' }
+  ], 'gold');
+
+  const byDate = {};
+  validEntries.forEach(e => {
+    byDate[e.date] = (byDate[e.date] || 0) + Number(e.pts || 0);
+  });
+  const dayList = Object.keys(byDate).sort().slice(-10).map(d => ({
+    label: d, val: byDate[d], note: byDate[d] + ' b'
+  }));
+  renderBarList('dayBars', dayList);
+
+  const hintEl = document.getElementById('wallAdminHint');
+  if (hintEl) {
+    hintEl.textContent = isAdminLoggedIn ? '🔓 Režim správce: bubliny lze přetahovat' : '';
+  }
+
+  const wallBoard = document.getElementById('wallBoard');
+  if (wallBoard) {
+    wallBoard.innerHTML = (db.wall || []).map(w => {
+      const u = db.users.find(x => x.id === w.uid);
+      const author = u ? u.name : 'Účastník';
+      const grp = u ? u.grp : '';
+      const photoHtml = w.photo ? '<img class="wall-photo" src="' + w.photo + '" alt="Fotka" />' : '';
+      const safeSong = (w.song && /^https?:\/\//i.test(w.song)) ? escAttr(w.song) : '';
+      const songHtml = safeSong
+        ? '<a class="wall-song" href="' + safeSong + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎵 Pustit písničku</a>'
+        : '';
+      const dragAttr = isAdminLoggedIn ? ' onpointerdown="startWallDrag(event, \'' + w.id + '\')"' : '';
+      return '<div class="wall-note' + (isAdminLoggedIn ? ' admin-drag' : '') + '" data-wid="' + w.id + '"' + dragAttr + ' onclick="bringWallFront(\'' + w.id + '\')" style="left:' + w.x + '%; top:' + w.y + 'px; background:' + escAttr(w.color || '#fef08a') + '; transform:rotate(' + (w.rot || 0) + 'deg); z-index:' + (w.z || 1) + ';">' +
+        '<div class="wall-head"><span>' + escAttr(author) + '</span><span class="wall-grp">' + escAttr(grp) + '</span></div>' +
+        (w.text ? '<div class="wall-text">' + escAttr(w.text) + '</div>' : '') +
+        photoHtml +
+        songHtml +
+      '</div>';
+    }).join('') || '<div style="padding:24px; color:#64748b; text-align:center;">Zatím tu nejsou žádné vzkazy. Buď první!</div>';
+  }
+
+  const grpOptsHtml = gCur => ALL_GRPS.map(g =>
+    '<option value="' + escAttr(g) + '"' + (g === gCur ? ' selected' : '') + '>' + escAttr(g) + '</option>'
+  ).join('');
+
+  document.getElementById('pendBody').innerHTML = db.users.filter(u => !u.ok).map(u =>
+    '<tr>' +
+      '<td><input class="mini" id="pName_' + u.id + '" value="' + escAttr(u.name) + '" /></td>' +
+      '<td><select class="mini" id="pGrp_' + u.id + '">' + grpOptsHtml(u.grp) + '</select></td>' +
+      '<td><input class="mini" id="pPin_' + u.id + '" maxlength="4" value="' + escAttr(u.pin) + '" style="width:72px;" /></td>' +
+      '<td><div class="act-group">' +
+        '<button type="button" class="go" style="padding:6px 10px; font-size:0.85rem;" onclick="approveUser(\'' + u.id + '\')">Schválit</button>' +
+        '<button type="button" class="btn-del" onclick="removeUser(\'' + u.id + '\')">Odstranit</button>' +
+      '</div></td>' +
+    '</tr>'
+  ).join('') || '<tr><td colspan="4">Žádné čekající registrace.</td></tr>';
+
+  document.getElementById('usersBody').innerHTML = okUsers.map(u =>
+    '<tr>' +
+      '<td><input class="mini" id="uName_' + u.id + '" value="' + escAttr(u.name) + '" /></td>' +
+      '<td><select class="mini" id="uGrp_' + u.id + '">' + grpOptsHtml(u.grp) + '</select></td>' +
+      '<td><input class="mini" id="uPinEdit_' + u.id + '" maxlength="4" value="' + escAttr(u.pin) + '" style="width:72px;" /></td>' +
+      '<td><b>' + u.pts + '</b></td>' +
+      '<td><div class="act-group">' +
+        '<button type="button" class="btn-sec" onclick="saveUserEdit(\'' + u.id + '\')">Uložit</button>' +
+        '<button type="button" class="btn-del" onclick="removeUser(\'' + u.id + '\')">Odstranit</button>' +
+      '</div></td>' +
+    '</tr>'
+  ).join('') || '<tr><td colspan="5">Žádní schválení účastníci.</td></tr>';
+
+  document.getElementById('entriesBody').innerHTML = db.entries.slice().reverse().map(e => {
+    const u = db.users.find(x => x.id === e.uid);
+    return '<tr>' +
+      '<td>' + escAttr(e.date) + '</td>' +
+      '<td>' + escAttr(u ? u.name : 'Neznámý účastník') + '</td>' +
+      '<td><b>' + Number(e.pts || 0) + '</b></td>' +
+      '<td><button type="button" class="btn-del" onclick="removeEntry(\'' + e.id + '\')">Smazat</button></td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="4">Žádné záznamy.</td></tr>';
+
+  document.getElementById('admWallBody').innerHTML = (db.wall || []).slice().reverse().map(w => {
+    const u = db.users.find(x => x.id === w.uid);
+    const extras = [w.photo ? '[fotka]' : '', w.song ? '[písnička]' : ''].filter(Boolean).join(' ');
+    return '<tr>' +
+      '<td>' + escAttr(u ? u.name : 'Účastník') + '</td>' +
+      '<td>' + escAttr(w.text || '') + ' <span style="color:#64748b; font-size:0.82rem;">' + extras + '</span></td>' +
+      '<td><button type="button" class="btn-del" onclick="removeWallPost(\'' + w.id + '\')">Smazat</button></td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="3">Žádné příspěvky na zdi.</td></tr>';
+}
+
+/* Přetahování bublin administrátorem */
+function startWallDrag(ev, id) {
+  if (!isAdminLoggedIn) return;
+  if (ev.target && ev.target.closest('a')) return;
+  const noteEl = ev.currentTarget;
+  const boardEl = document.getElementById('wallBoard');
+  const item = (db.wall || []).find(w => w.id === id);
+  if (!noteEl || !boardEl || !item) return;
+
+  ev.preventDefault();
+  const maxZ = (db.wall || []).reduce((m, w) => Math.max(m, Number(w.z || 1)), 1);
+  item.z = maxZ + 1;
+  noteEl.style.zIndex = item.z;
+  noteEl.classList.add('dragging');
+
+  const boardRect = boardEl.getBoundingClientRect();
+  const noteRect = noteEl.getBoundingClientRect();
+
+  dragState = {
+    id,
+    noteEl,
+    boardRect,
+    noteWidth: noteRect.width,
+    noteHeight: noteRect.height,
+    offsetX: ev.clientX - noteRect.left,
+    offsetY: ev.clientY - noteRect.top,
+    moved: false
+  };
+
+  window.addEventListener('pointermove', onWallDragMove);
+  window.addEventListener('pointerup', onWallDragEnd);
+}
+
+function onWallDragMove(ev) {
+  if (!dragState) return;
+  dragState.moved = true;
+  const maxLeft = Math.max(0, dragState.boardRect.width - dragState.noteWidth);
+  const maxTop = Math.max(0, dragState.boardRect.height - dragState.noteHeight);
+  let leftPx = ev.clientX - dragState.boardRect.left - dragState.offsetX;
+  let topPx = ev.clientY - dragState.boardRect.top - dragState.offsetY;
+  leftPx = Math.max(0, Math.min(maxLeft, leftPx));
+  topPx = Math.max(0, Math.min(maxTop, topPx));
+
+  const pctX = dragState.boardRect.width > 0
+    ? Number(((leftPx / dragState.boardRect.width) * 100).toFixed(1))
+    : 0;
+  const yPx = Math.round(topPx);
+
+  dragState.noteEl.style.left = pctX + '%';
+  dragState.noteEl.style.top = yPx + 'px';
+
+  const item = (db.wall || []).find(w => w.id === dragState.id);
+  if (item) {
+    item.x = pctX;
+    item.y = yPx;
+  }
+}
+
+function onWallDragEnd() {
+  if (!dragState) return;
+  dragState.noteEl.classList.remove('dragging');
+  const didMove = dragState.moved;
+  dragState = null;
+  window.removeEventListener('pointermove', onWallDragMove);
+  window.removeEventListener('pointerup', onWallDragEnd);
+  if (didMove) persist();
+}
+
+function updatePhotoLabel() {
+  const f = document.getElementById('wPhoto').files[0];
+  document.getElementById('wPhotoLbl').textContent = f ? f.name : '';
+}
+
+function resizeImageFile(file, maxSide, quality) {
+  return new Promise(res => {
+    if (!file) return res('');
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+          else { w = Math.round((w * maxSide) / h); h = maxSide; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        res(canvas.toDataURL('image/jpeg', quality || 0.72));
+      };
+      img.onerror = () => res('');
+      img.src = reader.result;
+    };
+    reader.onerror = () => res('');
+    reader.readAsDataURL(file);
+  });
+}
+
+function addWallPost() {
+  const uid = document.getElementById('wUser').value;
+  const pin = document.getElementById('wPin').value.trim();
+  const text = document.getElementById('wText').value.trim();
+  const song = document.getElementById('wSong').value.trim();
+  const file = document.getElementById('wPhoto').files[0];
+  const msg = document.getElementById('wallMsg');
+  const u = db.users.find(x => x.id === uid);
+
+  if (!uid) { msg.className = 'msg-err'; msg.textContent = 'Nejprve vyber třídu a své jméno.'; return; }
+  if (!u || u.pin !== pin) { msg.className = 'msg-err'; msg.textContent = 'Chybný PIN.'; return; }
+  if (file) { msg.className = 'msg-err'; msg.textContent = 'Nahrávání fotografií bude dostupné až po zabezpečení ostré verze.'; return; }
+  if (!text && !file && !song) { msg.className = 'msg-err'; msg.textContent = 'Napiš vzkaz, vlož písničku nebo vyber fotku.'; return; }
+  if (song && !/^https?:\/\//i.test(song)) { msg.className = 'msg-err'; msg.textContent = 'Odkaz na písničku musí začínat https://'; return; }
+
+  resizeImageFile(file, 420, 0.72).then(photoData => {
+    const items = db.wall || [];
+    const maxZ = items.reduce((m, item) => Math.max(m, Number(item.z || 1)), 1);
+    const pos = randomWallPos();
+    const color = BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)];
+
+    items.push({
+      id: String(Date.now()),
+      uid,
+      text,
+      song,
+      photo: photoData,
+      x: pos.x,
+      y: pos.y,
+      rot: pos.rot,
+      color,
+      z: maxZ + 1
+    });
+    db.wall = items;
+    persist();
+    document.getElementById('wPin').value = '';
+    document.getElementById('wText').value = '';
+    document.getElementById('wSong').value = '';
+    document.getElementById('wPhoto').value = '';
+    document.getElementById('wPhotoLbl').textContent = '';
+    msg.className = 'msg-ok';
+    msg.textContent = 'Příspěvek přistál na zdi motivace!';
+    render();
+  });
+}
+
+function bringWallFront(id) {
+  if (dragState && dragState.moved) return;
+  const item = (db.wall || []).find(w => w.id === id);
+  if (!item) return;
+  const maxZ = db.wall.reduce((m, w) => Math.max(m, Number(w.z || 1)), 1);
+  item.z = maxZ + 1;
+  persist();
+  render();
+}
+
+function shuffleWall() {
+  const items = db.wall || [];
+  items.forEach((w, idx) => {
+    const pos = randomWallPos();
+    w.x = pos.x;
+    w.y = pos.y;
+    w.rot = pos.rot;
+    w.z = idx + 1;
+  });
+  persist();
+  render();
+}
+
+function removeWallPost(id) {
+  if (!confirm('Smazat tento příspěvek ze zdi motivace?')) return;
+  db.wall = (db.wall || []).filter(w => w.id !== id);
+  persist();
+  render();
+}
+
+function addPts() {
+  const uid = document.getElementById('uSel').value;
+  const pin = document.getElementById('uPin').value.trim();
+  const pts = Number(document.getElementById('uPts').value);
+  const d = todayStr();
+  const u = db.users.find(x => x.id === uid);
+  const msg = document.getElementById('addMsg');
+  if (!uid) { msg.className = 'msg-err'; msg.textContent = 'Nejprve vyber třídu a své jméno.'; return; }
+  if (!u || u.pin !== pin) { msg.className = 'msg-err'; msg.textContent = 'Chybný PIN.'; return; }
+  if (!Number.isInteger(pts) || pts < 1 || pts > 300) { msg.className = 'msg-err'; msg.textContent = 'Zadej celé číslo od 1 do 300.'; return; }
+  if (db.entries.some(e => e.uid === uid && e.date === d)) { msg.className = 'msg-err'; msg.textContent = 'Dnes už máš zapsáno.'; return; }
+  db.entries.push({ id: String(Date.now()), uid, date: d, pts });
+  persist();
+  document.getElementById('uPin').value = '';
+  document.getElementById('uPts').value = '';
+  msg.className = 'msg-ok';
+  msg.textContent = 'Zapsáno ' + pts + ' bodů.';
+  render();
+}
+
+function regUser() {
+  const name = document.getElementById('rName').value.trim();
+  const grp = document.getElementById('rGrp').value;
+  const pin = document.getElementById('rPin').value.trim();
+  const code = document.getElementById('rCode').value.trim().toUpperCase();
+  const msg = document.getElementById('regMsg');
+  if (code !== 'BLATNICE') { msg.className = 'msg-err'; msg.textContent = 'Špatný kód školy.'; return; }
+  if (db.users.some(u => u.grp === grp && u.name.toLocaleLowerCase('cs') === name.toLocaleLowerCase('cs'))) { msg.className = 'msg-err'; msg.textContent = 'Toto jméno už je ve třídě registrováno.'; return; }
+  if (name.length < 2 || !/^\d{4}$/.test(pin)) { msg.className = 'msg-err'; msg.textContent = 'Zadej jméno a 4místný PIN.'; return; }
+  db.users.push({ id: String(Date.now()), name, grp, pin, ok: false });
+  persist();
+  document.getElementById('rName').value = '';
+  document.getElementById('rPin').value = '';
+  document.getElementById('rCode').value = '';
+  msg.className = 'msg-ok';
+  msg.textContent = 'Registrace odeslána ke schválení.';
+  render();
+}
+
+function loginAdm() {
+  if (document.getElementById('admPin').value.trim() === '7396') {
+    isAdminLoggedIn = true;
+    document.getElementById('admLogin').style.display = 'none';
+    document.getElementById('admBox').style.display = 'block';
+    render();
+  } else {
+    alert('Špatný PIN');
+  }
+}
+
+function approveUser(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  const nEl = document.getElementById('pName_' + id);
+  const gEl = document.getElementById('pGrp_' + id);
+  const pEl = document.getElementById('pPin_' + id);
+  const newName = nEl ? nEl.value.trim() : u.name;
+  const newPin = pEl ? pEl.value.trim() : u.pin;
+  if (newName.length < 2) { alert('Zadej platné jméno.'); return; }
+  if (!/^\d{4}$/.test(newPin)) { alert('PIN musí být přesně 4 číslice.'); return; }
+  u.name = newName;
+  if (gEl) u.grp = gEl.value;
+  u.pin = newPin;
+  u.ok = true;
+  persist();
+  render();
+}
+
+function saveUserEdit(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  const newName = document.getElementById('uName_' + id).value.trim();
+  const newGrp = document.getElementById('uGrp_' + id).value;
+  const newPin = document.getElementById('uPinEdit_' + id).value.trim();
+  if (newName.length < 2) { alert('Jméno musí mít alespoň 2 znaky.'); return; }
+  if (!/^\d{4}$/.test(newPin)) { alert('PIN musí být přesně 4 číslice.'); return; }
+  u.name = newName;
+  u.grp = newGrp;
+  u.pin = newPin;
+  persist();
+  alert('Údaje účastníka uloženy.');
+  render();
+}
+
+function removeUser(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm('Opravdu odstranit účastníka "' + u.name + '" včetně jeho bodů?')) return;
+  db.users = db.users.filter(x => x.id !== id);
+  db.entries = db.entries.filter(e => e.uid !== id);
+  db.wall = (db.wall || []).filter(w => w.uid !== id);
+  persist();
+  render();
+}
+
+function admAddEntry() {
+  const uid = document.getElementById('admEntryUser').value;
+  const date = document.getElementById('admEntryDate').value || todayStr();
+  const pts = Number(document.getElementById('admEntryPts').value);
+  if (!uid || !Number.isInteger(pts) || pts < 1 || pts > 300) {
+    alert('Vyber účastníka a zadej celé body (1–300).');
+    return;
+  }
+  if (db.entries.some(e => e.uid === uid && e.date === date)) { alert('Pro tento den už existuje zápis. Nejdřív jej smaž.'); return; }
+  db.entries.push({ id: String(Date.now()), uid, date, pts });
+  persist();
+  document.getElementById('admEntryPts').value = '';
+  render();
+}
+
+function removeEntry(id) {
+  if (!confirm('Smazat tento záznam bodů?')) return;
+  db.entries = db.entries.filter(e => e.id !== id);
+  persist();
+  render();
+}
+
+function saveImgs() {
+  const l = document.getElementById('fLogo').files[0];
+  const b = document.getElementById('fBg').files[0];
+  const veil = Number(document.getElementById('fVeil').value || 88);
+  const read = f => new Promise(res => {
+    if (!f) return res(null);
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(f);
+  });
+  Promise.all([read(l), read(b)]).then(([lu, bu]) => {
+    if (lu) db.logo = lu;
+    if (bu) db.bg = bu;
+    db.veil = veil;
+    persist();
+    render();
+    const msg = document.getElementById('imgMsg');
+    msg.className = 'msg-ok';
+    msg.textContent = 'Vzhled uložen.';
+  });
+}
+
+function clearImgs() {
+  db.logo = '';
+  db.bg = '';
+  db.veil = 88;
+  persist();
+  render();
+  const msg = document.getElementById('imgMsg');
+  msg.className = 'msg-ok';
+  msg.textContent = 'Obrázky odstraněny.';
+}
+
+render();
+</script>
+</body>
+</html>
