@@ -234,7 +234,7 @@
     </div>
   </header>
 
-  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE</strong> · Údaje se ukládají jen v tomto prohlížeči. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
+  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · KROK PROPOJENÍ</strong> · Registrace a body se stále ukládají jen v tomto prohlížeči. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
     <nav id="mainNav">
       <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
       <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
@@ -381,10 +381,16 @@
     <div id="sec-adm" class="sec box">
       <h2>Správa učitele</h2>
       <div id="admLogin">
-        <input id="admPin" type="password" placeholder="Testovací PIN správce" style="width:140px;" />
-        <button type="button" class="go" onclick="loginAdm()">Přihlásit</button>
+        <p>Ověření propojení se Supabase. Použij svůj administrátorský e-mail a heslo. Heslo se neukládá do HTML ani do úložiště prohlížeče.</p>
+        <input id="admEmail" type="email" autocomplete="username" value="vubl@seznam.cz" aria-label="E-mail správce" />
+        <input id="admPassword" type="password" autocomplete="current-password" placeholder="Heslo Supabase" aria-label="Heslo správce" />
+        <button type="button" class="go" onclick="loginAdm()">Ověřit připojení</button>
+        <div id="admConnectionMsg" role="status" aria-live="polite"></div>
       </div>
       <div id="admBox" style="display:none; margin-top:12px;">
+        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Níže je stále pouze místní testovací administrace. Změny se zatím neukládají do Supabase.</div>
+        <div id="dbSettingsStatus" class="msg-ok"></div>
+        <p><button type="button" class="btn-sec" onclick="logoutAdm()">Odhlásit správce</button></p>
         <h3>Čekající registrace</h3>
         <div class="tbl-wrap">
           <table><thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Akce</th></tr></thead><tbody id="pendBody"></tbody></table>
@@ -1130,17 +1136,48 @@ function regUser() {
   render();
 }
 
-function loginAdm() {
-  if (document.getElementById('admPin').value.trim() === '7396') {
-    isAdminLoggedIn = true;
-    document.getElementById('admLogin').style.display = 'none';
-    document.getElementById('admBox').style.display = 'block';
-    render();
-  } else {
-    alert('Špatný PIN');
+  const SUPABASE_URL = 'https://kuswuzmeesrtpdfrltij.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_d1jm8PuLt50BTlqaqX9p4g_if__cNZ0';
+  let adminAccessToken = null;
+  async function loginAdm() {
+    const email = document.getElementById('admEmail').value.trim();
+    const passwordEl = document.getElementById('admPassword');
+    const password = passwordEl.value;
+    const msg = document.getElementById('admConnectionMsg');
+    msg.className = ''; msg.textContent = 'Ověřuji připojení…';
+    if (!email || !password) { msg.className='msg-err'; msg.textContent='Vyplň e-mail a heslo.'; return; }
+    try {
+      const auth = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
+        method:'POST', headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({email,password})
+      });
+      const result = await auth.json();
+      if (!auth.ok || !result.access_token) throw new Error('Přihlášení se nezdařilo. Zkontroluj e-mail a heslo.');
+      const response = await fetch(SUPABASE_URL + '/rest/v1/challenge_settings?select=key,value&limit=20', {
+        headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+result.access_token}
+      });
+      if (!response.ok) throw new Error('Přihlášení proběhlo, ale databáze odmítla načtení nastavení (HTTP '+response.status+').');
+      const settings = await response.json();
+      if (!Array.isArray(settings) || !settings.some(x=>x.key==='challenge_dates')) throw new Error('Přihlášení proběhlo, ale nebylo možné ověřit přístup k nastavení výzvy.');
+      adminAccessToken = result.access_token;
+      isAdminLoggedIn = true;
+      passwordEl.value='';
+      document.getElementById('admLogin').style.display='none';
+      document.getElementById('admBox').style.display='block';
+      document.getElementById('dbSettingsStatus').textContent='Supabase je připojena. Načteno '+settings.length+' položek nastavení.';
+      render();
+    } catch(e) {
+      adminAccessToken=null; isAdminLoggedIn=false;
+      msg.className='msg-err'; msg.textContent=e.message || 'Nepodařilo se spojit s databází.';
+    }
   }
-}
-
+  function logoutAdm() {
+    adminAccessToken=null; isAdminLoggedIn=false;
+    document.getElementById('admBox').style.display='none';
+    document.getElementById('admLogin').style.display='block';
+    document.getElementById('admConnectionMsg').textContent='';
+    render();
+  }
 function approveUser(id) {
   const u = db.users.find(x => x.id === id);
   if (!u) return;
