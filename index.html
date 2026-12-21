@@ -407,6 +407,10 @@
         <p><button type="button" class="btn-sec" onclick="loadRemoteRegistrations()">Obnovit registrace ze Supabase</button></p>
         <div id="remoteRegStatus" role="status" aria-live="polite"></div>
         <div class="tbl-wrap"><table><thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Akce</th></tr></thead><tbody id="remotePending"></tbody></table></div>
+          <h3>Skuteční účastníci v Supabase</h3>
+          <p>Zde můžeš opravit jméno, třídu a čtyřmístný PIN, schválit účastníka nebo jej odstranit. Smazáním účastníka se odstraní také jeho výkony.</p>
+          <p><button type="button" class="btn-sec" onclick="loadRemoteParticipants()">Obnovit účastníky</button> <span id="remotePeopleStatus" role="status" aria-live="polite"></span></p>
+          <div class="tbl-wrap"><table><thead><tr><th>Jméno a příjmení</th><th>Třída</th><th>PIN</th><th>Stav</th><th>Akce</th></tr></thead><tbody id="remotePeopleBody"></tbody></table></div>
         <h3>Místní demo registrace (nejsou v Supabase)</h3>
         <div class="tbl-wrap">
           <table><thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Akce</th></tr></thead><tbody id="pendBody"></tbody></table>
@@ -1209,6 +1213,9 @@ async function approveRemoteRegistration(id) {
   const changed=await response.json();
   if(!Array.isArray(changed)||changed.length!==1) {alert('Změnu se nepodařilo potvrdit.');return;}
   await loadRemoteRegistrations();
+  await loadRemoteParticipants();
+  await loadExerciseUsers();
+  await loadPublicResults();
 }
 const SUPABASE_URL = 'https://kuswuzmeesrtpdfrltij.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_d1jm8PuLt50BTlqaqX9p4g_if__cNZ0';
@@ -1241,6 +1248,7 @@ const SUPABASE_URL = 'https://kuswuzmeesrtpdfrltij.supabase.co';
       document.getElementById('dbSettingsStatus').textContent='Supabase je připojena. Načteno '+settings.length+' položek nastavení.';
       render();
       await loadAdminEntries();
+      await loadRemoteParticipants();
     } catch(e) {
       adminAccessToken=null; isAdminLoggedIn=false;
       msg.className='msg-err'; msg.textContent=e.message || 'Nepodařilo se spojit s databází.';
@@ -1570,6 +1578,60 @@ async function adminDeleteEntry(id){
     if(!Array.isArray(removed)||removed.length!==1)throw new Error('Smazání nebylo možné potvrdit.');
     await loadAdminEntries();await loadPublicResults();status.className='msg-ok';status.textContent='Skutečný zápis byl smazán.';
   }catch(e){status.className='msg-err';status.textContent='Mazání selhalo: '+e.message;}
+}
+
+let remotePeople = [];
+async function loadRemoteParticipants() {
+  const status=document.getElementById('remotePeopleStatus');
+  const body=document.getElementById('remotePeopleBody');
+  if(!isAdminLoggedIn||!adminAccessToken){status.className='msg-err';status.textContent='Nejdříve se přihlas jako správce.';return;}
+  status.className='';status.textContent='Načítám účastníky…';
+  try {
+    const rows=await adminFetch('participants?select=id,full_name,class_name,pin,approved&order=class_name.asc,full_name.asc&limit=1000');
+    remotePeople=rows;
+    body.replaceChildren();
+    for(const p of rows){
+      const tr=document.createElement('tr');
+      const nameTd=document.createElement('td');const name=document.createElement('input');name.className='mini';name.value=p.full_name;name.maxLength=80;nameTd.appendChild(name);tr.appendChild(nameTd);
+      const grpTd=document.createElement('td');const grp=document.createElement('select');grp.className='mini';
+      for(const g of ALL_GRPS){const opt=document.createElement('option');opt.value=g;opt.textContent=g;grp.appendChild(opt);}grp.value=p.class_name;grpTd.appendChild(grp);tr.appendChild(grpTd);
+      const pinTd=document.createElement('td');const pin=document.createElement('input');pin.className='mini';pin.type='text';pin.inputMode='numeric';pin.maxLength=4;pin.style.width='85px';pin.value=p.pin;pin.setAttribute('aria-label','PIN účastníka');pinTd.appendChild(pin);tr.appendChild(pinTd);
+      const stateTd=document.createElement('td');const approved=document.createElement('input');approved.type='checkbox';approved.checked=p.approved;approved.setAttribute('aria-label','Schválený účastník');stateTd.appendChild(approved);tr.appendChild(stateTd);
+      const actionTd=document.createElement('td');const save=document.createElement('button');save.type='button';save.className='btn-sec';save.textContent='Uložit';save.addEventListener('click',()=>saveRemoteParticipant(p.id,{name:name.value,grp:grp.value,pin:pin.value,approved:approved.checked}));
+      const del=document.createElement('button');del.type='button';del.className='btn-del';del.textContent='Odstranit';del.addEventListener('click',()=>deleteRemoteParticipant(p.id));actionTd.append(save,document.createTextNode(' '),del);tr.appendChild(actionTd);
+      body.appendChild(tr);
+    }
+    status.className='msg-ok';status.textContent='Načteno '+rows.length+' skutečných účastníků.'+(rows.length===1000?' Zobrazeno nejvýše 1000.':'');
+  }catch(e){status.className='msg-err';status.textContent='Načtení selhalo: '+e.message;}
+}
+async function saveRemoteParticipant(id,form){
+  const status=document.getElementById('remotePeopleStatus');
+  try{
+    const name=form.name.trim().replace(/\s+/g,' ');
+    if(name.length<3||name.length>80)throw new Error('Jméno musí mít 3 až 80 znaků.');
+    if(!ALL_GRPS.includes(form.grp))throw new Error('Vyber platnou třídu.');
+    if(!/^\d{4}$/.test(form.pin))throw new Error('PIN musí obsahovat čtyři číslice.');
+    const existing=remotePeople.find(p=>p.id===id);if(!existing)throw new Error('Účastník nebyl nalezen.');
+    if(!confirm('Uložit změny účastníka '+existing.full_name+' do společné databáze?'))return;
+    const updated=await adminFetch('participants?id=eq.'+encodeURIComponent(id),{
+      method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},
+      body:JSON.stringify({full_name:name,class_name:form.grp,pin:form.pin,approved:form.approved})
+    });
+    if(!Array.isArray(updated)||updated.length!==1)throw new Error('Uložení nebylo potvrzeno.');
+    await loadRemoteParticipants();await loadRemoteRegistrations();await loadAdminEntries();await loadExerciseUsers();await loadPublicResults();
+    status.className='msg-ok';status.textContent='Údaje účastníka byly uloženy.';
+  }catch(e){status.className='msg-err';status.textContent='Uložení selhalo: '+e.message;}
+}
+async function deleteRemoteParticipant(id){
+  const status=document.getElementById('remotePeopleStatus');
+  const person=remotePeople.find(p=>p.id===id);if(!person)return;
+  if(!confirm('Opravdu TRVALE odstranit '+person.full_name+' včetně všech jeho výkonů a příspěvků? Tuto akci nelze vrátit.'))return;
+  try{
+    const removed=await adminFetch('participants?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=representation'}});
+    if(!Array.isArray(removed)||removed.length!==1)throw new Error('Odstranění nebylo potvrzeno.');
+    await loadRemoteParticipants();await loadRemoteRegistrations();await loadAdminEntries();await loadExerciseUsers();await loadPublicResults();
+    status.className='msg-ok';status.textContent='Účastník a navázané záznamy byly odstraněny.';
+  }catch(e){status.className='msg-err';status.textContent='Odstranění selhalo: '+e.message;}
 }
 render();
 </script>
