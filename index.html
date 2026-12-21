@@ -234,7 +234,7 @@
     </div>
   </header>
 
-  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · SPOLEČNÉ ZÁPISY</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Zápisy cviků se odesílají do Supabase. Žebříčky, statistiky a zeď jsou zatím místní demo, nikoliv společné výsledky. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
+  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · SPOLEČNÉ VÝSLEDKY</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Zápisy cviků se odesílají do Supabase. Žebříčky a statistiky se načítají ze Supabase. Zeď motivace a některé funkce správy jsou zatím místní demo. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
     <nav id="mainNav">
       <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
       <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
@@ -246,7 +246,7 @@
     </nav>
 
     <div id="sec-lb" class="sec show box">
-      <h2>Žebříček jednotlivců (zatím místní demo)</h2>
+      <h2>Žebříček jednotlivců</h2><p><button type="button" class="btn-sec" onclick="loadPublicResults()">Obnovit výsledky</button> <span id="resultsStatus" role="status" aria-live="polite">Načítám výsledky…</span></p>
       <div class="tbl-wrap">
         <table>
           <thead>
@@ -299,7 +299,7 @@
     </div>
 
     <div id="sec-cls" class="sec box">
-      <h2>Pořadí a statistiky tříd (zatím demo)</h2>
+      <h2>Pořadí a statistiky tříd</h2>
       <div class="kpi-grid" id="clsKpiGrid"></div>
       <div class="tbl-wrap">
         <table>
@@ -322,7 +322,7 @@
 
     <div id="sec-st" class="sec box">
       <h2>Statistiky školy</h2>
-      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. POZOR: zatím jen místní demo, ne skutečné výsledky Supabase.</p>
+      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. Údaje se načítají ze společné databáze Supabase.</p>
       <div class="stat-tabs" role="group" aria-label="Kategorie statistik">
         <button type="button" class="stat-tab active" onclick="showStat('school',this)">Celá škola</button>
         <button type="button" class="stat-tab" onclick="showStat('people',this)">Jednotlivci</button>
@@ -338,6 +338,7 @@
       <div id="stat-people" class="stat-panel"><div id="peopleStats"></div></div>
       <div id="stat-classes" class="stat-panel"><div id="classStats"></div></div>
       <div id="stat-medals" class="stat-panel"><div id="medalStats"></div><h3>Rozdělení plaket</h3><div id="medalBars"></div></div>
+      <div class="stat-card"><h3>🏆 Králové jednotlivých cviků</h3><p>Prvních pět účastníků podle počtu opakování za celé období, posledních 7 dní a poslední 3 dny.</p><div id="exerciseChampions"></div></div>
     </div>
 
     <div id="sec-wall" class="sec box">
@@ -399,7 +400,7 @@
         <div id="admConnectionMsg" role="status" aria-live="polite"></div>
       </div>
       <div id="admBox" style="display:none; margin-top:12px;">
-        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Společné registrace jsou v Supabase. Ostatní administrační tabulky níže jsou stále pouze místní demo.</div>
+        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Společné registrace jsou v Supabase. Tabulky označené „Místní demo“ nejsou propojené s databází. Změny v nich neovlivní skutečné výsledky.</div>
         <div id="dbSettingsStatus" class="msg-ok"></div>
         <p><button type="button" class="btn-sec" onclick="logoutAdm()">Odhlásit správce</button></p>
         <h3>Čekající registrace ve společné databázi</h3>
@@ -411,7 +412,7 @@
           <table><thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Akce</th></tr></thead><tbody id="pendBody"></tbody></table>
         </div>
 
-        <h3>Účastníci (úprava jména, třídy, PINu a odstranění)</h3>
+        <h3>Místní demo účastníci (nejsou v Supabase)</h3>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>Jméno</th><th>Třída</th><th>PIN</th><th>Body</th><th>Akce</th></tr></thead>
@@ -419,7 +420,7 @@
           </table>
         </div>
 
-        <h3>Denní zápisy bodů (úprava, smazání nebo ruční přidání)</h3>
+        <h3>Místní demo zápisy (nejsou v Supabase)</h3>
         <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="admEntryUser"></select>
           <input id="admEntryDate" type="date" />
@@ -462,6 +463,9 @@
 <script>
 const DB_KEY = 'zs_blatnice_2027_demo_v1';
 const ALL_GRPS = ['1. třída','2. třída','3. třída','4. třída','5. třída','6. třída','7. třída','8. třída','9. třída','Zaměstnanci'];
+let publicUsers = [];
+let publicEntries = [];
+let publicLoaded = false;
 const BUBBLE_COLORS = ['#fef08a', '#bae6fd', '#bbf7d0', '#fed7aa', '#fbcfe8', '#ddd6fe', '#fecdd3'];
 
 let isAdminLoggedIn = false;
@@ -608,7 +612,7 @@ function medalDetail(pts, grp) {
 }
 
 function ptsOf(uid) {
-  return db.entries.filter(e => e.uid === uid).reduce((a, b) => a + Number(b.pts || 0), 0);
+  return publicEntries.filter(e => e.uid === uid).reduce((a, b) => a + Number(b.pts || 0), 0);
 }
 
 function renderBarList(containerId, items, colorClass) {
@@ -682,7 +686,7 @@ function syncUserSelects() {
 function render() {
   applyAppearance();
 
-  const okUsers = db.users
+  const okUsers = publicUsers
     .filter(u => u.ok)
     .map(u => ({ ...u, pts: ptsOf(u.id) }))
     .sort((a, b) => b.pts - a.pts);
@@ -710,7 +714,7 @@ function render() {
     .sort((a, b) => a.name.localeCompare(b.name, 'cs'))
     .map(u => '<option value="' + escAttr(u.id) + '">' + escAttr(u.name) + ' (' + escAttr(u.grp) + ')</option>')
     .join('');
-  document.getElementById('admEntryUser').innerHTML = allUserOptions;
+  document.getElementById('admEntryUser').innerHTML = db.users.filter(u=>u.ok).map(u=>'<option value="'+escAttr(u.id)+'">'+escAttr(u.name)+'</option>').join('');
   const dateInp = document.getElementById('admEntryDate');
   if (dateInp && !dateInp.value) dateInp.value = todayStr();
 
@@ -730,7 +734,7 @@ function render() {
 
   document.getElementById('clsKpiGrid').innerHTML =
     '<div class="kpi"><div class="kpi-lbl">1. místo (průměr / žák)</div><div class="kpi-val">' + (bestAvgCls ? escAttr(bestAvgCls.g) : '—') + '</div><div class="kpi-sub">' + (bestAvgCls ? bestAvgCls.avg.toFixed(1) + ' b (' + formatDuration(bestAvgCls.avgSec) + ' / žák)' : 'Zatím bez dat') + '</div></div>' +
-    '<div class="kpi"><div class="kpi-lbl">Nejdelší čas cvičení</div><div class="kpi-val">' + (bestTimeCls ? escAttr(bestTimeCls.g) : '—') + '</div><div class="kpi-sub">' + (bestTimeCls ? formatDuration(bestTimeCls.totalSec) + ' (' + bestTimeCls.sum + ' b)' : 'Zatím bez dat') + '</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Nejvyšší odhad času cvičení</div><div class="kpi-val">' + (bestTimeCls ? escAttr(bestTimeCls.g) : '—') + '</div><div class="kpi-sub">' + (bestTimeCls ? formatDuration(bestTimeCls.totalSec) + ' (' + bestTimeCls.sum + ' b)' : 'Zatím bez dat') + '</div></div>' +
     '<div class="kpi"><div class="kpi-lbl">Nejvíce zapojených</div><div class="kpi-val">' + (mostUsersCls ? escAttr(mostUsersCls.g) : '—') + '</div><div class="kpi-sub">' + (mostUsersCls ? mostUsersCls.cnt + ' účastníků' : 'Zatím bez dat') + '</div></div>';
 
   const maxAvg = Math.max(1, ...cRows.map(c => c.avg));
@@ -755,16 +759,16 @@ function render() {
   const mins = Math.round(sec / 60);
   const hrs = (sec / 3600).toFixed(1);
   const avgPerUser = okUsers.length ? (totPts / okUsers.length).toFixed(1) : '0.0';
-  const validEntries = db.entries.filter(e => okUsers.some(u => u.id === e.uid));
+  const validEntries = publicEntries.filter(e => okUsers.some(u => u.id === e.uid));
 
   document.getElementById('kpiGrid').innerHTML =
     '<div class="kpi"><div class="kpi-lbl">Schválení účastníci</div><div class="kpi-val">' + okUsers.length + '</div><div class="kpi-sub">Čekajících: ' + db.users.filter(u => !u.ok).length + '</div></div>' +
     '<div class="kpi"><div class="kpi-lbl">Celkem bodů</div><div class="kpi-val">' + totPts + '</div><div class="kpi-sub">Průměr: ' + avgPerUser + ' b / účastník</div></div>' +
-    '<div class="kpi"><div class="kpi-lbl">Čas v pohybu</div><div class="kpi-val">' + mins + ' min</div><div class="kpi-sub">' + hrs + ' hod (' + sec + ' s)</div></div>' +
+    '<div class="kpi"><div class="kpi-lbl">Orientační čas pohybu</div><div class="kpi-val">' + mins + ' min</div><div class="kpi-sub">' + hrs + ' hod (' + sec + ' s)</div></div>' +
     '<div class="kpi"><div class="kpi-lbl">Počet zápisů</div><div class="kpi-val">' + validEntries.length + '</div><div class="kpi-sub">1 bod = 2 s pohybu</div></div>';
 
   document.getElementById('stSummary').textContent =
-    'Schválených účastníků: ' + okUsers.length + ' • Celkem bodů: ' + totPts + ' • Čas v pohybu: ' + mins + ' min (' + sec + ' s).';
+    'Schválených účastníků: ' + okUsers.length + ' • Celkem bodů: ' + totPts + ' • Orientační čas pohybu: ' + mins + ' min (' + sec + ' s).';
 
   const g15 = okUsers.filter(u => ['1. třída','2. třída','3. třída','4. třída','5. třída'].includes(u.grp));
   const g69 = okUsers.filter(u => ['6. třída','7. třída','8. třída','9. třída'].includes(u.grp));
@@ -801,6 +805,7 @@ function render() {
   }));
   renderBarList('dayBars', dayList);
   renderDetailedStats(okUsers,validEntries);
+  renderExerciseChampions(okUsers,validEntries);
 
   const hintEl = document.getElementById('wallAdminHint');
   if (hintEl) {
@@ -844,12 +849,12 @@ function render() {
     '</tr>'
   ).join('') || '<tr><td colspan="4">Žádné čekající registrace.</td></tr>';
 
-  document.getElementById('usersBody').innerHTML = okUsers.map(u =>
+  document.getElementById('usersBody').innerHTML = db.users.filter(u=>u.ok).map(u =>
     '<tr>' +
       '<td><input class="mini" id="uName_' + u.id + '" value="' + escAttr(u.name) + '" /></td>' +
       '<td><select class="mini" id="uGrp_' + u.id + '">' + grpOptsHtml(u.grp) + '</select></td>' +
       '<td><input class="mini" id="uPinEdit_' + u.id + '" maxlength="4" value="' + escAttr(u.pin) + '" style="width:72px;" /></td>' +
-      '<td><b>' + u.pts + '</b></td>' +
+      '<td><b>' + db.entries.filter(e=>e.uid===u.id).reduce((n,e)=>n+Number(e.pts||0),0) + '</b></td>' +
       '<td><div class="act-group">' +
         '<button type="button" class="btn-sec" onclick="saveUserEdit(\'' + u.id + '\')">Uložit</button>' +
         '<button type="button" class="btn-del" onclick="removeUser(\'' + u.id + '\')">Odstranit</button>' +
@@ -910,7 +915,7 @@ function statDate(offset) {
 }
 function periodPoints(uid, days) {
   const from = statDate(1-days), to = statDate(0);
-  return db.entries.filter(e=>e.uid===uid && e.date>=from && e.date<=to).reduce((a,e)=>a+Number(e.pts||0),0);
+  return publicEntries.filter(e=>e.uid===uid && e.date>=from && e.date<=to).reduce((a,e)=>a+Number(e.pts||0),0);
 }
 function statCard(title, rows, unit=' b') {
   return '<div class="stat-card"><h3>'+escAttr(title)+'</h3>' +
@@ -922,7 +927,7 @@ function renderDetailedStats(users, entries) {
   const activeDates = uid => new Set(entries.filter(e=>e.uid===uid && e.pts>0).map(e=>e.date));
   const streak = dates => { let best=0,cur=0,last=''; [...dates].sort().forEach(d=>{const previous=new Date(d+'T00:00:00Z');previous.setUTCDate(previous.getUTCDate()-1);cur=last===previous.toISOString().slice(0,10)?cur+1:1;best=Math.max(best,cur);last=d;});return best; };
   const records = users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:Math.max(0,...entries.filter(e=>e.uid===u.id).map(e=>Number(e.pts||0)))}));
-  const improvements=users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:periodPoints(u.id,7)-db.entries.filter(e=>e.uid===u.id && e.date>=statDate(-13) && e.date<=statDate(-7)).reduce((a,e)=>a+Number(e.pts||0),0)}));
+  const improvements=users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:periodPoints(u.id,7)-publicEntries.filter(e=>e.uid===u.id && e.date>=statDate(-13) && e.date<=statDate(-7)).reduce((a,e)=>a+Number(e.pts||0),0)}));
   document.getElementById('peopleStats').innerHTML=statCard('Nejvíce bodů celkem',top(users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:u.pts}))))+statCard('Nejvíce bodů za poslední 3 dny',top(per(3)))+statCard('Nejvíce bodů za posledních 7 dní',top(per(7)))+statCard('Největší zlepšení oproti předchozím 7 dnům',top(improvements))+statCard('Nejvíce aktivních dní',top(users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:activeDates(u.id).size}))), ' dní')+statCard('Nejlepší jednodenní výkon',top(records))+statCard('Nejdelší série aktivních dní',top(users.map(u=>({label:publicName(u.name)+' · '+u.grp,val:streak(activeDates(u.id))}))), ' dní');
   const classRows=ALL_GRPS.map(g=>{const m=users.filter(u=>u.grp===g);const sum=m.reduce((a,u)=>a+u.pts,0);return {label:g,count:m.length,sum,avg:m.length?sum/m.length:0,three:m.reduce((a,u)=>a+periodPoints(u.id,3),0),seven:m.reduce((a,u)=>a+periodPoints(u.id,7),0),medals:m.filter(u=>u.pts>=limits(u.grp)[0]).length};}).filter(c=>c.count);
   const classTop=(key,avg=false)=>top(classRows.map(c=>({label:c.label,val:avg?Math.round(c[key]/c.count*10)/10:c[key]})),10);
@@ -1411,12 +1416,50 @@ async function submitRemoteExercise() {
       document.getElementById('exercisePin').value='';
       for(const id of ['exSquats','exSitups','exPushups','exBurpees'])document.getElementById(id).value='0';
       calcExercisePoints();
+      await loadPublicResults();
     }
   } catch(e) {msg.className='msg-err';msg.textContent='Zápis se nezdařil: '+e.message;}
   finally {btn.disabled=false;}
 }
 for(const el of document.querySelectorAll('.exercise-count'))el.addEventListener('input',calcExercisePoints);
-setExerciseDates();calcExercisePoints();loadExerciseUsers();
+setExerciseDates();calcExercisePoints();loadExerciseUsers();loadPublicResults();
+
+function renderExerciseChampions(users, entries) {
+  const el=document.getElementById('exerciseChampions');
+  if(!el)return;
+  const types=[['squats','🦵 Král dřepů'],['pushups','💪 Nejsilnější ruce'],['situps','🔥 Mistr sedů lehů'],['burpees','👑 Král angličáků']];
+  const end=statDate(0);
+  const leaderboard=(type,days)=>{
+    const start=days?statDate(1-days):null;
+    return users.map(u=>({label:publicName(u.name)+' · '+u.grp,
+      val:entries.filter(e=>e.uid===u.id && (!start||(e.date>=start&&e.date<=end))).reduce((sum,e)=>sum+Number(e[type]||0),0)}))
+      .filter(r=>r.val>0).sort((a,b)=>b.val-a.val||a.label.localeCompare(b.label,'cs')).slice(0,5);
+  };
+  el.innerHTML=types.map(([key,title])=>'<div class="stat-card"><h3>'+title+'</h3>'+[null,7,3].map(days=>statCard(days===null?'Celkem':days===7?'Posledních 7 dní':'Poslední 3 dny',leaderboard(key,days),' opakování')).join('')+'</div>').join('');
+}
+async function loadPublicResults() {
+  const status=document.getElementById('resultsStatus');
+  status.className='';status.textContent='Načítám ze Supabase…';
+  try {
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_public_results',{
+      method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'
+    });
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('Neplatná odpověď databáze.');
+    const users=new Map(),entries=[];
+    for(const row of rows) {
+      if(!row.participant_id)continue;
+      if(!users.has(row.participant_id))users.set(row.participant_id,{id:row.participant_id,name:row.display_name||'Účastník',grp:row.class_name,ok:true});
+      if(row.exercise_date)entries.push({uid:row.participant_id,date:row.exercise_date,pts:Number(row.points||0),squats:Number(row.squats||0),situps:Number(row.situps||0),pushups:Number(row.pushups||0),burpees:Number(row.burpees||0)});
+    }
+    publicUsers=[...users.values()];publicEntries=entries;publicLoaded=true;
+    render();
+    status.className='msg-ok';status.textContent='Aktuální data: '+publicUsers.length+' účastníků, '+publicEntries.length+' denních souhrnů.';
+  } catch(e) {
+    status.className='msg-err';status.textContent='Výsledky nelze načíst: '+e.message;
+  }
+}
 render();
 </script>
 </body>
