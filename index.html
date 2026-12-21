@@ -234,7 +234,7 @@
     </div>
   </header>
 
-  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · KROK PROPOJENÍ</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Body a ostatní údaje jsou stále místní demo. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
+  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · SPOLEČNÉ ZÁPISY</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Zápisy cviků se odesílají do Supabase. Žebříčky, statistiky a zeď jsou zatím místní demo, nikoliv společné výsledky. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
     <nav id="mainNav">
       <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
       <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
@@ -246,7 +246,7 @@
     </nav>
 
     <div id="sec-lb" class="sec show box">
-      <h2>Žebříček jednotlivců</h2>
+      <h2>Žebříček jednotlivců (zatím místní demo)</h2>
       <div class="tbl-wrap">
         <table>
           <thead>
@@ -265,19 +265,24 @@
     </div>
 
     <div id="sec-add" class="sec box">
-      <h2>Denní zápis bodů</h2>
-      <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <select id="uGrpFilter" onchange="syncUserSelects()">
-          <option value="">-- Vyber třídu --</option>
-        </select>
-        <select id="uSel"></select>
-        <input id="uPin" type="password" maxlength="4" placeholder="Testovací PIN (1234)" style="width:120px;" />
-        <input id="uPts" type="number" min="1" max="300" step="1" placeholder="Body" style="width:120px;" />
-        <button type="button" class="go" onclick="addPts()">Uložit body</button>
-      </p>
-      <div id="addMsg"></div>
+      <h2>Zápis odcvičených cviků</h2>
+      <p>Vyber své jméno ze společné databáze, datum výkonu a zadej počty cviků. Body vypočítáme automaticky.</p>
+      <div class="exercise-grid">
+        <label>Třída <select id="exerciseClass" onchange="filterExerciseUsers()"><option value="">Vyber třídu</option></select></label>
+        <label>Účastník <select id="exerciseUser"><option value="">Nejprve vyber třídu</option></select></label>
+        <label>Datum výkonu <select id="exerciseDate"></select></label>
+        <label>Tvůj PIN <input id="exercisePin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 číslice"></label>
+        <label>Dřepy (1 bod) <input class="exercise-count" id="exSquats" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
+        <label>Sedy lehy (1 bod) <input class="exercise-count" id="exSitups" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
+        <label> Kliky (1 bod) <input class="exercise-count" id="exPushups" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
+        <label>Angličáky bez kliku (2 body) <input class="exercise-count" id="exBurpees" type="number" inputmode="numeric" min="0" max="150" step="1" value="0"></label>
+      </div>
+      <div class="exercise-total">Celkem: <strong id="exerciseTotal">0 bodů</strong></div>
+      <p><button type="button" class="go" id="exerciseSubmit" onclick="submitRemoteExercise()">Uložit výkon do Supabase</button>
+      <button type="button" class="btn-sec" onclick="loadExerciseUsers()">Obnovit seznam účastníků</button></p>
+      <div id="exerciseMsg" role="status" aria-live="polite"></div>
       <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
-      <h3>Registrace do společné databáze</h3><p>Registrace jsou zatím uzavřené. Pro test je otevřeme až po kontrole. Používej pouze vymyšlená jména.</p>
+      <h3>Registrace do společné databáze</h3><p>Registrace mohou být v testovacím režimu otevřené. Používej pouze vymyšlená jména.</p>
       <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
         <input id="rName" type="text" maxlength="80" placeholder="Jméno a příjmení (testovací)" />
         <select id="rGrp">
@@ -294,7 +299,7 @@
     </div>
 
     <div id="sec-cls" class="sec box">
-      <h2>Pořadí a statistiky tříd</h2>
+      <h2>Pořadí a statistiky tříd (zatím demo)</h2>
       <div class="kpi-grid" id="clsKpiGrid"></div>
       <div class="tbl-wrap">
         <table>
@@ -317,7 +322,7 @@
 
     <div id="sec-st" class="sec box">
       <h2>Statistiky školy</h2>
-      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. Zatím pouze testovací údaje.</p>
+      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. POZOR: zatím jen místní demo, ne skutečné výsledky Supabase.</p>
       <div class="stat-tabs" role="group" aria-label="Kategorie statistik">
         <button type="button" class="stat-tab active" onclick="showStat('school',this)">Celá škola</button>
         <button type="button" class="stat-tab" onclick="showStat('people',this)">Jednotlivci</button>
@@ -367,8 +372,14 @@
 
     <div id="sec-rules" class="sec box">
       <h2>Pravidla a cviky</h2>
+      <h3>❤️ Náš kodex pohybové výzvy</h3>
+      <div class="ethics-grid">
+        <div class="ethics-card"><h3>1. Cvičím pro sebe.</h3><p>Necvičím proto, abych porazil ostatní. Cvičím pro své zdraví, radost z pohybu a dobrý pocit ze sebe sama.</p></div>
+        <div class="ethics-card"><h3>2. Hraji fér.</h3><p>Zapisuji jen to, co jsem skutečně odcvičil. Je mnohem lepší nezapsat žádný bod než si připsat jediný, který jsem nezískal poctivě.</p></div>
+        <div class="ethics-card"><h3>3. Respektuji své možnosti.</h3><p>Každý máme jiné schopnosti a každý začínáme jinde. Neporovnávám se s ostatními, nepřepínám své síly a raduji se z každého vlastního pokroku.</p></div>
+      </div>
       <p><b>Bodování cviků:</b> Dřep = 1 b • Klik = 1 b • Sed-leh = 1 b • <b>Angličák (bez kliku) = 2 b</b>.</p>
-      <p>1 bod odpovídá zhruba 2 sekundám pohybu. V testovací verzi lze zapsat body nejvýše 1× denně za aktuální den, maximálně 300 bodů. Konečná pravidla ještě schválíme.</p>
+      <p>1 bod odpovídá zhruba 2 sekundám pohybu. Výkony se zapisují za dnešek nebo včerejšek, maximálně dvakrát za den. Denně lze získat nejvýše 300 bodů. Mimo únor lze zapisovat pouze při zapnutém testovacím režimu.</p>
       <p><b>Limity pro plakety:</b> 1.–5. třída (Bronz 1 000, Stříbro 1 500, Zlato 2 000 b) • 6.–9. třída a zaměstnanci (Bronz 1 500, Stříbro 2 000, Zlato 3 000 b).</p>
       <ul>
         <li><a href="https://www.youtube.com/watch?v=aclHkVaku9U" target="_blank" rel="noopener">Dřep – ukázkové video</a></li>
@@ -388,7 +399,7 @@
         <div id="admConnectionMsg" role="status" aria-live="polite"></div>
       </div>
       <div id="admBox" style="display:none; margin-top:12px;">
-        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Níže je stále pouze místní testovací administrace. Změny se zatím neukládají do Supabase.</div>
+        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Společné registrace jsou v Supabase. Ostatní administrační tabulky níže jsou stále pouze místní demo.</div>
         <div id="dbSettingsStatus" class="msg-ok"></div>
         <p><button type="button" class="btn-sec" onclick="logoutAdm()">Odhlásit správce</button></p>
         <h3>Čekající registrace ve společné databázi</h3>
@@ -1323,6 +1334,89 @@ function clearImgs() {
   msg.textContent = 'Obrázky odstraněny.';
 }
 
+let exerciseParticipants = [];
+function setExerciseDates() {
+  const el=document.getElementById('exerciseDate');
+  const old=el.value;
+  const today=todayStr();
+  const yesterday=new Date(today+'T12:00:00Z');yesterday.setUTCDate(yesterday.getUTCDate()-1);
+  const prev=yesterday.toISOString().slice(0,10);
+  el.replaceChildren();
+  for(const [value,label] of [[today,'Dnes ('+today+')'],[prev,'Včera ('+prev+')']]) {
+    const opt=document.createElement('option');opt.value=value;opt.textContent=label;el.appendChild(opt);
+  }
+  if(old===today||old===prev) el.value=old;
+}
+function calcExercisePoints() {
+  const ids=['exSquats','exSitups','exPushups','exBurpees'];
+  const values=ids.map(id=>Number(document.getElementById(id).value));
+  const valid=values.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=300);
+  const pts=valid?values[0]+values[1]+values[2]+2*values[3]:null;
+  document.getElementById('exerciseTotal').textContent=pts===null?'Zkontroluj počty cviků':pts+' bodů';
+  return pts;
+}
+function filterExerciseUsers() {
+  const grp=document.getElementById('exerciseClass').value;
+  const sel=document.getElementById('exerciseUser');
+  sel.replaceChildren();
+  const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Vyber účastníka';sel.appendChild(placeholder);
+  for(const p of exerciseParticipants.filter(x=>x.class_name===grp)) {
+    const option=document.createElement('option');option.value=p.id;option.textContent=p.display_name;sel.appendChild(option);
+  }
+}
+async function loadExerciseUsers() {
+  const msg=document.getElementById('exerciseMsg');
+  msg.className='';msg.textContent='Načítám schválené účastníky…';
+  try {
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_challenge_participants',{
+      method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}'
+    });
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    if(!Array.isArray(data)) throw new Error('Neplatná odpověď databáze.');
+    exerciseParticipants=data;
+    const cls=document.getElementById('exerciseClass'),old=cls.value;
+    cls.replaceChildren();
+    const empty=document.createElement('option');empty.value='';empty.textContent='Vyber třídu';cls.appendChild(empty);
+    for(const grp of ALL_GRPS.filter(g=>data.some(p=>p.class_name===g))) {
+      const opt=document.createElement('option');opt.value=grp;opt.textContent=grp;cls.appendChild(opt);
+    }
+    if([...cls.options].some(x=>x.value===old)) cls.value=old;
+    filterExerciseUsers();
+    msg.className='msg-ok';msg.textContent='Načteno '+data.length+' schválených účastníků.';
+  } catch(e) {msg.className='msg-err';msg.textContent='Seznam nelze načíst: '+e.message;}
+}
+async function submitRemoteExercise() {
+  const msg=document.getElementById('exerciseMsg');
+  const uid=document.getElementById('exerciseUser').value;
+  const pin=document.getElementById('exercisePin').value.trim();
+  const pts=calcExercisePoints();
+  const values=['exSquats','exSitups','exPushups','exBurpees'].map(id=>Number(document.getElementById(id).value));
+  if(!uid) {msg.className='msg-err';msg.textContent='Vyber své jméno.';return;}
+  if(!/^\d{4}$/.test(pin)) {msg.className='msg-err';msg.textContent='PIN musí mít čtyři číslice.';return;}
+  if(pts===null||pts<1||pts>300) {msg.className='msg-err';msg.textContent='Zadej celé počty cviků v hodnotě 1 až 300 bodů.';return;}
+  const btn=document.getElementById('exerciseSubmit');btn.disabled=true;
+  msg.className='';msg.textContent='Ukládám výkon do Supabase…';
+  try {
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_exercise',{
+      method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_participant_id:uid,p_pin:pin,p_date:document.getElementById('exerciseDate').value,p_squats:values[0],p_situps:values[1],p_pushups:values[2],p_burpees:values[3]})
+    });
+    if(!response.ok) throw new Error('Databáze odmítla požadavek (HTTP '+response.status+').');
+    const result=await response.json();
+    const messages={SUCCESS:'Výkon byl úspěšně uložen do společné databáze: '+pts+' bodů.',INVALID_INPUT:'Neplatné údaje.',INVALID_POINTS:'Neplatný počet bodů.',NOT_ALLOWED:'Účastník není schválený.',TOO_MANY_ATTEMPTS:'Příliš mnoho chybných pokusů o PIN. Zkus to později.',INVALID_PIN:'Nesprávný PIN.',INVALID_DATE:'Zapsat lze pouze dnešek nebo včerejšek.',CHALLENGE_CLOSED:'Výzva zatím neběží. Správce musí pro prosincový test zapnout testovací režim.',DAILY_ENTRIES_LIMIT:'Pro tento den už máš dva zápisy.',DAILY_POINTS_LIMIT:'Denní limit 300 bodů by byl překročen.'};
+    msg.className=result==='SUCCESS'?'msg-ok':'msg-err';
+    msg.textContent=messages[result]||'Neznámá odpověď databáze: '+String(result);
+    if(result==='SUCCESS') {
+      document.getElementById('exercisePin').value='';
+      for(const id of ['exSquats','exSitups','exPushups','exBurpees'])document.getElementById(id).value='0';
+      calcExercisePoints();
+    }
+  } catch(e) {msg.className='msg-err';msg.textContent='Zápis se nezdařil: '+e.message;}
+  finally {btn.disabled=false;}
+}
+for(const el of document.querySelectorAll('.exercise-count'))el.addEventListener('input',calcExercisePoints);
+setExerciseDates();calcExercisePoints();loadExerciseUsers();
 render();
 </script>
 </body>
