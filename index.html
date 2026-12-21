@@ -400,7 +400,7 @@
         <div id="admConnectionMsg" role="status" aria-live="polite"></div>
       </div>
       <div id="admBox" style="display:none; margin-top:12px;">
-        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Společné registrace jsou v Supabase. Tabulky označené „Místní demo“ nejsou propojené s databází. Změny v nich neovlivní skutečné výsledky.</div>
+        <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Registrace i část „Skutečné výkony v Supabase“ pracují se společnou databází. Tabulky označené „Místní demo“ nejsou propojené s databází.</div>
         <div id="dbSettingsStatus" class="msg-ok"></div>
         <p><button type="button" class="btn-sec" onclick="logoutAdm()">Odhlásit správce</button></p>
         <h3>Čekající registrace ve společné databázi</h3>
@@ -420,6 +420,19 @@
           </table>
         </div>
 
+        <h3>Skutečné výkony v Supabase</h3>
+        <p>Zde opravuješ, přidáváš a mažeš skutečné zápisy. Body se automaticky přepočítávají z jednotlivých cviků.</p>
+        <p><button type="button" class="btn-sec" onclick="loadAdminEntries()">Obnovit skutečné zápisy</button> <span id="remoteEntriesStatus" role="status" aria-live="polite"></span></p>
+        <div class="exercise-grid" id="adminNewEntry">
+          <label>Účastník<select id="remoteNewUser"></select></label>
+          <label>Datum<input id="remoteNewDate" type="date"></label>
+          <label>Dřepy<input id="remoteNewSquats" type="number" min="0" max="300" step="1" value="0"></label>
+          <label>Sedy lehy<input id="remoteNewSitups" type="number" min="0" max="300" step="1" value="0"></label>
+          <label>Kliky<input id="remoteNewPushups" type="number" min="0" max="300" step="1" value="0"></label>
+          <label>Angličáky<input id="remoteNewBurpees" type="number" min="0" max="150" step="1" value="0"></label>
+        </div>
+        <p><button type="button" class="go" onclick="adminCreateEntry()">Přidat skutečný zápis</button></p>
+        <div class="tbl-wrap"><table><thead><tr><th>Datum</th><th>Účastník</th><th>Dřepy</th><th>Sedy lehy</th><th>Kliky</th><th>Angličáky</th><th>Body</th><th>Akce</th></tr></thead><tbody id="remoteEntriesBody"></tbody></table></div>
         <h3>Místní demo zápisy (nejsou v Supabase)</h3>
         <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <select id="admEntryUser"></select>
@@ -1227,6 +1240,7 @@ const SUPABASE_URL = 'https://kuswuzmeesrtpdfrltij.supabase.co';
       document.getElementById('admBox').style.display='block';
       document.getElementById('dbSettingsStatus').textContent='Supabase je připojena. Načteno '+settings.length+' položek nastavení.';
       render();
+      await loadAdminEntries();
     } catch(e) {
       adminAccessToken=null; isAdminLoggedIn=false;
       msg.className='msg-err'; msg.textContent=e.message || 'Nepodařilo se spojit s databází.';
@@ -1459,6 +1473,103 @@ async function loadPublicResults() {
   } catch(e) {
     status.className='msg-err';status.textContent='Výsledky nelze načíst: '+e.message;
   }
+}
+
+let remoteAdminEntries=[];
+let remoteAdminParticipants=[];
+function adminHeaders(extra={}) {
+  if(!isAdminLoggedIn||!adminAccessToken)throw new Error('Přihlas se znovu jako správce.');
+  return {'apikey':SUPABASE_PUBLISHABLE_KEY,'Authorization':'Bearer '+adminAccessToken,...extra};
+}
+async function adminFetch(path,options={}) {
+  const response=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+    ...options,headers:adminHeaders(options.headers||{}),cache:'no-store'
+  });
+  if(!response.ok){const detail=await response.text();throw new Error('HTTP '+response.status+': '+detail.slice(0,180));}
+  const text=await response.text();return text?JSON.parse(text):null;
+}
+function entryCounts(prefix) {
+  const keys=['Squats','Situps','Pushups','Burpees'];
+  const vals=keys.map(key=>{
+    const el=document.getElementById(prefix+key);
+    if(!el||el.value.trim()==='')throw new Error('Vyplň všechny počty cviků.');
+    const n=Number(el.value);
+    if(!Number.isSafeInteger(n)||n<0||n>300)throw new Error('Počty cviků musí být celá nezáporná čísla do 300.');
+    return n;
+  });
+  const points=vals[0]+vals[1]+vals[2]+2*vals[3];
+  if(points<1||points>300)throw new Error('Jeden zápis musí mít 1 až 300 bodů.');
+  return {squats:vals[0],situps:vals[1],pushups:vals[2],burpees:vals[3],points};
+}
+function checkAdminDay(uid,date,points,excludeId=null) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('Vyber platné datum.');
+  const existing=remoteAdminEntries.filter(e=>e.participant_id===uid&&e.exercise_date===date&&e.id!==excludeId);
+  if(existing.length>=2)throw new Error('Pro tento den už existují dva zápisy.');
+  const total=existing.reduce((sum,e)=>sum+Number(e.points||0),0);
+  if(total+points>300)throw new Error('Denní součet by přesáhl 300 bodů.');
+}
+async function loadAdminEntries() {
+  const status=document.getElementById('remoteEntriesStatus');
+  status.className='';status.textContent='Načítám skutečné zápisy…';
+  try {
+    const [people,entries]=await Promise.all([
+      adminFetch('participants?select=id,full_name,class_name,approved&order=class_name.asc,full_name.asc'),
+      adminFetch('entries?select=id,participant_id,exercise_date,squats,situps,pushups,burpees,points&order=exercise_date.desc,created_at.desc&limit=1000')
+    ]);
+    remoteAdminParticipants=people;remoteAdminEntries=entries;
+    const select=document.getElementById('remoteNewUser');select.replaceChildren();
+    for(const p of people.filter(p=>p.approved)){
+      const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.full_name+' ('+p.class_name+')';select.appendChild(opt);
+    }
+    const date=document.getElementById('remoteNewDate');if(!date.value)date.value=todayStr();
+    const body=document.getElementById('remoteEntriesBody');body.replaceChildren();
+    for(const entry of entries){
+      const p=people.find(x=>x.id===entry.participant_id);
+      const tr=document.createElement('tr');
+      const dateCell=document.createElement('td');const dateInput=document.createElement('input');
+      dateInput.type='date';dateInput.value=entry.exercise_date;dateInput.id='editDate_'+entry.id;dateCell.appendChild(dateInput);tr.appendChild(dateCell);
+      const name=document.createElement('td');name.textContent=p?p.full_name+' ('+p.class_name+')':'Neznámý účastník';tr.appendChild(name);
+      for(const [field,label] of [['squats','Squats'],['situps','Situps'],['pushups','Pushups'],['burpees','Burpees']]){
+        const td=document.createElement('td');const input=document.createElement('input');input.type='number';input.min='0';input.max='300';input.step='1';input.className='mini';input.style.width='75px';input.id='edit_'+entry.id+'_'+label;input.value=entry[field];td.appendChild(input);tr.appendChild(td);
+      }
+      const points=document.createElement('td');points.textContent=entry.points+' b';tr.appendChild(points);
+      const actions=document.createElement('td');const save=document.createElement('button');save.type='button';save.className='btn-sec';save.textContent='Uložit';save.addEventListener('click',()=>adminUpdateEntry(entry.id));
+      const del=document.createElement('button');del.type='button';del.className='btn-del';del.textContent='Smazat';del.addEventListener('click',()=>adminDeleteEntry(entry.id));
+      actions.append(save,document.createTextNode(' '),del);tr.appendChild(actions);body.appendChild(tr);
+    }
+    status.className='msg-ok';status.textContent='Načteno '+entries.length+' skutečných zápisů.'+(entries.length===1000?' Zobrazeno nejvýše 1000, pro větší evidenci bude nutné stránkování.':'');
+  }catch(e){status.className='msg-err';status.textContent='Načtení selhalo: '+e.message;}
+}
+async function adminCreateEntry(){
+  const status=document.getElementById('remoteEntriesStatus');
+  try{
+    const uid=document.getElementById('remoteNewUser').value;
+    const date=document.getElementById('remoteNewDate').value;
+    if(!uid)throw new Error('Vyber účastníka.');
+    const {points,...counts}=entryCounts('remoteNew');checkAdminDay(uid,date,points);
+    await adminFetch('entries',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({participant_id:uid,exercise_date:date,...counts})});
+    await loadAdminEntries();await loadPublicResults();status.className='msg-ok';status.textContent='Skutečný zápis byl přidán.';
+  }catch(e){status.className='msg-err';status.textContent='Přidání selhalo: '+e.message;}
+}
+async function adminUpdateEntry(id){
+  const status=document.getElementById('remoteEntriesStatus');
+  try{
+    const original=remoteAdminEntries.find(e=>e.id===id);if(!original)throw new Error('Zápis nenalezen.');
+    const date=document.getElementById('editDate_'+id).value;
+    const {points,...counts}=entryCounts('edit_'+id+'_');checkAdminDay(original.participant_id,date,points,id);
+    const changed=await adminFetch('entries?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({exercise_date:date,...counts})});
+    if(!Array.isArray(changed)||changed.length!==1)throw new Error('Změnu nebylo možné potvrdit.');
+    await loadAdminEntries();await loadPublicResults();status.className='msg-ok';status.textContent='Skutečný zápis byl opraven.';
+  }catch(e){status.className='msg-err';status.textContent='Oprava selhala: '+e.message;}
+}
+async function adminDeleteEntry(id){
+  if(!confirm('Opravdu trvale smazat tento skutečný zápis ze Supabase?'))return;
+  const status=document.getElementById('remoteEntriesStatus');
+  try{
+    const removed=await adminFetch('entries?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{'Prefer':'return=representation'}});
+    if(!Array.isArray(removed)||removed.length!==1)throw new Error('Smazání nebylo možné potvrdit.');
+    await loadAdminEntries();await loadPublicResults();status.className='msg-ok';status.textContent='Skutečný zápis byl smazán.';
+  }catch(e){status.className='msg-err';status.textContent='Mazání selhalo: '+e.message;}
 }
 render();
 </script>
