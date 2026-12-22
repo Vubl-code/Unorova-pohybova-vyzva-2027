@@ -742,7 +742,7 @@ function render() {
   }).join('') || '<tr><td colspan="6">Žádní schválení účastníci.</td></tr>';
 
   populateClassFilter('uGrpFilter', okUsers);
-  populateClassFilter('wGrpFilter', okUsers);
+  // Wall class choices are populated exclusively from Supabase participants.
   syncUserSelects();
 
   const allUserOptions = okUsers
