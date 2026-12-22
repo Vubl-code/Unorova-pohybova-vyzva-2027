@@ -353,7 +353,7 @@
         Pošli ostatním vzkaz nebo odkaz na motivační písničku. Příspěvky se zobrazují ihned. Správce je může mazat.
       </p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0;">
-        <select id="wGrpFilter" onchange="syncUserSelects()">
+        <select id="wGrpFilter" onchange="filterWallUsers()">
           <option value="">-- Třída --</option>
         </select>
         <select id="wUser"></select>
@@ -696,10 +696,27 @@ function populateFilteredUsers(filterId, userSelectId, okUsers) {
   }
 }
 
+function filterWallUsers() {
+  const cls=document.getElementById('wGrpFilter');
+  const sel=document.getElementById('wUser');
+  if(!cls||!sel)return;
+  const selected=sel.value;
+  const matches=wallParticipants.filter(p=>cls.value==='__ALL__'||p.class_name===cls.value);
+  sel.replaceChildren();
+  const placeholder=document.createElement('option');
+  placeholder.value='';placeholder.textContent=matches.length?'Vyber účastníka':'Žádný účastník ve třídě';
+  sel.appendChild(placeholder);
+  for(const p of matches){
+    const opt=document.createElement('option');opt.value=p.id;
+    opt.textContent=(p.display_name||'Účastník')+(cls.value==='__ALL__'?' ('+p.class_name+')':'');
+    sel.appendChild(opt);
+  }
+  if(matches.some(p=>p.id===selected))sel.value=selected;
+}
 function syncUserSelects() {
   const okUsers = db.users.filter(u => u.ok);
   populateFilteredUsers('uGrpFilter', 'uSel', okUsers);
-  populateFilteredUsers('wGrpFilter', 'wUser', wallParticipants.map(p=>({id:p.id,name:p.display_name,grp:p.class_name}))); 
+  filterWallUsers();
 }
 
 function render() {
@@ -1083,7 +1100,7 @@ async function loadWallParticipants(){
     if(!response.ok)throw new Error('HTTP '+response.status);
     wallParticipants=await response.json();
     populateClassFilter('wGrpFilter',wallParticipants.map(p=>({id:p.id,name:p.display_name,grp:p.class_name})));
-    syncUserSelects();
+    filterWallUsers();
   }catch(e){const status=document.getElementById('wallLoadStatus');status.className='msg-err';status.textContent='Účastníky nelze načíst: '+e.message;}
 }
 async function addWallPost(){
