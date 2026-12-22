@@ -1635,6 +1635,8 @@ async function deleteRemoteParticipant(id){
   }catch(e){status.className='msg-err';status.textContent='Odstranění selhalo: '+e.message;}
 }
 render();
+loadWallParticipants();
+loadWallPosts();
 </script>
 </body>
 </html>
