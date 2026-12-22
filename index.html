@@ -220,6 +220,24 @@
     .stat-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin:12px 0; }
     .stat-card h3 { margin:0 0 10px; }
     @media(max-width:650px) { .brand h1 {font-size:1.2rem!important;} nav {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;} .navbtn {border-radius:10px;padding:10px 5px;font-size:.82rem;} .box{padding:12px;} .bar-row{flex-wrap:wrap;} .bar-lbl{width:100%;} .wall-note{width:min(215px,75%);} input,select{max-width:100%;} }
+
+/* Prehledny zapis cviku */
+#sec-add .entry-panel{background:rgba(248,250,252,.96);border:1px solid #dce5f2;border-radius:16px;padding:18px;margin:16px 0}
+#sec-add .entry-panel h3{margin:0 0 14px;color:#172554;font-size:1.1rem}
+#sec-add .entry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#sec-add .entry-fields label{display:flex;flex-direction:column;gap:7px;font-weight:700;min-width:0}
+#sec-add .entry-fields select,#sec-add .entry-fields input{width:100%;min-width:0;box-sizing:border-box;padding:11px 12px;font-size:1rem}
+#sec-add .entry-hint{color:#475569;margin:0 0 14px;font-size:.93rem}
+#sec-add .entry-exercises{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sec-add .entry-exercises label{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dbeafe;border-radius:12px;background:white;padding:12px;font-weight:700;min-width:0}
+#sec-add .entry-exercises small{display:block;color:#64748b;font-weight:500;font-size:.8rem;margin-top:3px}
+#sec-add .entry-exercises input{width:88px;min-width:65px;box-sizing:border-box;text-align:center;font-size:1.12rem;font-weight:700;padding:9px}
+#sec-add .entry-footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;padding:17px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px}
+#sec-add .exercise-total{font-size:1rem;color:#1e3a8a}
+#sec-add .exercise-total strong{display:block;font-size:1.7rem;color:#1d4ed8;margin-top:3px}
+#sec-add .entry-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sec-add .entry-actions button{white-space:normal}
+@media(max-width:650px){#sec-add .entry-fields,#sec-add .entry-exercises{grid-template-columns:1fr}#sec-add .entry-panel{padding:13px}#sec-add .entry-footer{align-items:stretch}#sec-add .entry-actions{width:100%}#sec-add .entry-actions button{flex:1 1 100%}}
   </style>
 </head>
 <body>
@@ -266,20 +284,33 @@
 
     <div id="sec-add" class="sec box">
       <h2>Zápis odcvičených cviků</h2>
-      <p>Vyber své jméno ze společné databáze, datum výkonu a zadej počty cviků. Body vypočítáme automaticky.</p>
-      <div class="exercise-grid">
-        <label>Třída <select id="exerciseClass" onchange="filterExerciseUsers()"><option value="">Vyber třídu</option></select></label>
-        <label>Účastník <select id="exerciseUser"><option value="">Nejprve vyber třídu</option></select></label>
-        <label>Datum výkonu <select id="exerciseDate"></select></label>
-        <label>Tvůj PIN <input id="exercisePin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 číslice"></label>
-        <label>Dřepy (1 bod) <input class="exercise-count" id="exSquats" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
-        <label>Sedy lehy (1 bod) <input class="exercise-count" id="exSitups" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
-        <label> Kliky (1 bod) <input class="exercise-count" id="exPushups" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
-        <label>Angličáky bez kliku (2 body) <input class="exercise-count" id="exBurpees" type="number" inputmode="numeric" min="0" max="150" step="1" value="0"></label>
+      <p>Vyber své jméno, zadej odcvičené cviky a body se spočítají automaticky.</p>
+      <div class="entry-panel">
+        <h3>1. Kdo cvičil a kdy?</h3>
+        <div class="entry-fields">
+          <label>Třída<select id="exerciseClass" onchange="filterExerciseUsers()"><option value="">Vyber třídu</option></select></label>
+          <label>Účastník<select id="exerciseUser"><option value="">Nejprve vyber třídu</option></select></label>
+          <label>Datum výkonu<select id="exerciseDate"></select></label>
+          <label>Tvůj PIN<input id="exercisePin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="4 číslice"></label>
+        </div>
       </div>
-      <div class="exercise-total">Celkem: <strong id="exerciseTotal">0 bodů</strong></div>
-      <p><button type="button" class="go" id="exerciseSubmit" onclick="submitRemoteExercise()">Uložit výkon do Supabase</button>
-      <button type="button" class="btn-sec" onclick="loadExerciseUsers()">Obnovit seznam účastníků</button></p>
+      <div class="entry-panel">
+        <h3>2. Kolik cviků jsi udělal/a?</h3>
+        <p class="entry-hint">Zadej počet opakování u každého cviku. Neprovedené cviky nech na nule.</p>
+        <div class="entry-exercises">
+          <label><span>Dřepy <small>1 bod za opakování</small></span><input class="exercise-count" id="exSquats" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
+          <label><span>Sedy lehy <small>1 bod za opakování</small></span><input class="exercise-count" id="exSitups" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
+          <label><span>Kliky <small>1 bod za opakování</small></span><input class="exercise-count" id="exPushups" type="number" inputmode="numeric" min="0" max="300" step="1" value="0"></label>
+          <label><span>Angličáky bez kliku <small>2 body za opakování</small></span><input class="exercise-count" id="exBurpees" type="number" inputmode="numeric" min="0" max="150" step="1" value="0"></label>
+        </div>
+      </div>
+      <div class="entry-footer">
+        <div class="exercise-total">Celkem získáš <strong id="exerciseTotal">0 bodů</strong></div>
+        <div class="entry-actions">
+          <button type="button" class="go" id="exerciseSubmit" onclick="submitRemoteExercise()">Uložit výsledky</button>
+          <button type="button" class="btn-sec" onclick="loadExerciseUsers()">Obnovit seznam účastníků</button>
+        </div>
+      </div>
       <div id="exerciseMsg" role="status" aria-live="polite"></div>
       <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
       <h3>Registrace do společné databáze</h3><p>Registrace mohou být v testovacím režimu otevřené. Používej pouze vymyšlená jména.</p>
