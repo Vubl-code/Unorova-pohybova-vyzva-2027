@@ -1403,6 +1403,9 @@ async function loadExerciseUsers() {
     const data=await response.json();
     if(!Array.isArray(data)) throw new Error('Neplatná odpověď databáze.');
     exerciseParticipants=data;
+    wallParticipants=data;
+    populateClassFilter('wGrpFilter',wallParticipants.map(p=>({id:p.id,name:p.display_name,grp:p.class_name})));
+    filterWallUsers();
     const cls=document.getElementById('exerciseClass'),old=cls.value;
     cls.replaceChildren();
     const empty=document.createElement('option');empty.value='';empty.textContent='Vyber třídu';cls.appendChild(empty);
@@ -1635,7 +1638,6 @@ async function deleteRemoteParticipant(id){
   }catch(e){status.className='msg-err';status.textContent='Odstranění selhalo: '+e.message;}
 }
 render();
-loadWallParticipants();
 loadWallPosts();
 </script>
 </body>
