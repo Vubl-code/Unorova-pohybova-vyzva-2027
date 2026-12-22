@@ -234,7 +234,7 @@
     </div>
   </header>
 
-  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · SPOLEČNÉ VÝSLEDKY</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Zápisy cviků se odesílají do Supabase. Žebříčky a statistiky se načítají ze Supabase. Zeď motivace a některé funkce správy jsou zatím místní demo. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
+  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · SPOLEČNÉ VÝSLEDKY</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Zápisy cviků se odesílají do Supabase. Žebříčky a statistiky se načítají ze Supabase. Zeď motivace je společná; některé funkce správy a vzhledu jsou zatím místní demo. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
     <nav id="mainNav">
       <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
       <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
@@ -350,7 +350,7 @@
         </div>
       </div>
       <p style="color:#475569; font-size:0.92rem; margin:6px 0 12px;">
-        Pošli ostatním vzkaz, fotku ze cvičení nebo odkaz na motivační písničku. Kliknutím vytáhneš bublinu dopředu – jako přihlášený správce je můžeš i přetahovat po zdi.
+        Pošli ostatním vzkaz nebo odkaz na motivační písničku. Příspěvky se zobrazují ihned. Správce je může mazat.
       </p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0;">
         <select id="wGrpFilter" onchange="syncUserSelects()">
@@ -367,7 +367,7 @@
         <span id="wPhotoLbl" style="font-size:0.8rem; color:#475569;"></span>
         <button type="button" class="go" onclick="addWallPost()">Přidat na zeď</button>
       </div>
-      <div id="wallMsg"></div>
+      <div id="wallMsg" role="status" aria-live="polite"></div><p><button type="button" class="btn-sec" onclick="loadWallPosts()">Obnovit zeď</button> <span id="wallLoadStatus" role="status" aria-live="polite"></span></p>
       <div class="wall-board" id="wallBoard"></div>
     </div>
 
@@ -451,7 +451,7 @@
           </table>
         </div>
 
-        <h3>Příspěvky na zdi motivace (kontrola a mazání)</h3>
+        <h3>Společná zeď motivace (mazání)</h3><p><button type="button" class="btn-sec" onclick="loadWallPosts()">Obnovit příspěvky</button></p>
         <div class="tbl-wrap">
           <table>
             <thead><tr><th>Autor</th><th>Vzkaz / příloha</th><th>Akce</th></tr></thead>
@@ -483,6 +483,8 @@ const ALL_GRPS = ['1. třída','2. třída','3. třída','4. třída','5. tříd
 let publicUsers = [];
 let publicEntries = [];
 let publicLoaded = false;
+let remoteWallPosts = [];
+let wallParticipants = [];
 const BUBBLE_COLORS = ['#fef08a', '#bae6fd', '#bbf7d0', '#fed7aa', '#fbcfe8', '#ddd6fe', '#fecdd3'];
 
 let isAdminLoggedIn = false;
@@ -697,7 +699,7 @@ function populateFilteredUsers(filterId, userSelectId, okUsers) {
 function syncUserSelects() {
   const okUsers = db.users.filter(u => u.ok);
   populateFilteredUsers('uGrpFilter', 'uSel', okUsers);
-  populateFilteredUsers('wGrpFilter', 'wUser', okUsers);
+  populateFilteredUsers('wGrpFilter', 'wUser', wallParticipants.map(p=>({id:p.id,name:p.display_name,grp:p.class_name}))); 
 }
 
 function render() {
@@ -825,31 +827,29 @@ function render() {
   renderExerciseChampions(okUsers,validEntries);
 
   const hintEl = document.getElementById('wallAdminHint');
-  if (hintEl) {
-    hintEl.textContent = isAdminLoggedIn ? '🔓 Režim správce: bubliny lze přetahovat' : '';
-  }
-
+  if(hintEl) hintEl.textContent = isAdminLoggedIn ? 'Správce může mazat příspěvky v administraci.' : '';
   const wallBoard = document.getElementById('wallBoard');
-  if (wallBoard) {
-    wallBoard.innerHTML = (db.wall || []).map(w => {
-      const u = db.users.find(x => x.id === w.uid);
-      const author = u ? publicName(u.name) : 'Účastník';
-      const grp = u ? u.grp : '';
-      const photoHtml = w.photo ? '<img class="wall-photo" src="' + w.photo + '" alt="Fotka" />' : '';
-      const safeSong = (w.song && /^https?:\/\//i.test(w.song)) ? escAttr(w.song) : '';
-      const songHtml = safeSong
-        ? '<a class="wall-song" href="' + safeSong + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">🎵 Pustit písničku</a>'
-        : '';
-      const dragAttr = isAdminLoggedIn ? ' onpointerdown="startWallDrag(event, \'' + w.id + '\')"' : '';
-      return '<div class="wall-note' + (isAdminLoggedIn ? ' admin-drag' : '') + '" data-wid="' + w.id + '"' + dragAttr + ' onclick="bringWallFront(\'' + w.id + '\')" style="left:' + w.x + '%; top:' + w.y + 'px; background:' + escAttr(w.color || '#fef08a') + '; transform:rotate(' + (w.rot || 0) + 'deg); z-index:' + (w.z || 1) + ';">' +
-        '<div class="wall-head"><span>' + escAttr(author) + '</span><span class="wall-grp">' + escAttr(grp) + '</span></div>' +
-        (w.text ? '<div class="wall-text">' + escAttr(w.text) + '</div>' : '') +
-        photoHtml +
-        songHtml +
-      '</div>';
-    }).join('') || '<div style="padding:24px; color:#64748b; text-align:center;">Zatím tu nejsou žádné vzkazy. Buď první!</div>';
+  if(wallBoard) {
+    wallBoard.replaceChildren();
+    remoteWallPosts.forEach((w,i)=>{
+      const pos = wallVisualPosition(i);
+      const note=document.createElement('div'); note.className='wall-note';
+      note.style.left=pos.x+'%';note.style.top=pos.y+'px';note.style.transform='rotate('+pos.rot+'deg)';
+      note.style.zIndex=String(i+1);
+      note.style.background=BUBBLE_COLORS[i%BUBBLE_COLORS.length];
+      const head=document.createElement('div');head.className='wall-head';
+      const author=document.createElement('span');author.textContent=w.display_name||'Účastník';
+      const grp=document.createElement('span');grp.className='wall-grp';grp.textContent=w.class_name||'';
+      head.append(author,grp);note.appendChild(head);
+      if(w.message){const text=document.createElement('div');text.className='wall-text';text.textContent=w.message;note.appendChild(text);}
+      if(w.song_url && String(w.song_url).startsWith('https://')){
+        const link=document.createElement('a');link.className='wall-song';link.href=w.song_url;
+        link.target='_blank';link.rel='noopener noreferrer';link.textContent='🎵 Pustit písničku';note.appendChild(link);
+      }
+      wallBoard.appendChild(note);
+    });
+    if(!remoteWallPosts.length) wallBoard.textContent='Zatím tu nejsou žádné společné vzkazy. Buď první!';
   }
-
   const grpOptsHtml = gCur => ALL_GRPS.map(g =>
     '<option value="' + escAttr(g) + '"' + (g === gCur ? ' selected' : '') + '>' + escAttr(g) + '</option>'
   ).join('');
@@ -889,15 +889,18 @@ function render() {
     '</tr>';
   }).join('') || '<tr><td colspan="4">Žádné záznamy.</td></tr>';
 
-  document.getElementById('admWallBody').innerHTML = (db.wall || []).slice().reverse().map(w => {
-    const u = db.users.find(x => x.id === w.uid);
-    const extras = [w.photo ? '[fotka]' : '', w.song ? '[písnička]' : ''].filter(Boolean).join(' ');
-    return '<tr>' +
-      '<td>' + escAttr(u ? u.name : 'Účastník') + '</td>' +
-      '<td>' + escAttr(w.text || '') + ' <span style="color:#64748b; font-size:0.82rem;">' + extras + '</span></td>' +
-      '<td><button type="button" class="btn-del" onclick="removeWallPost(\'' + w.id + '\')">Smazat</button></td>' +
-    '</tr>';
-  }).join('') || '<tr><td colspan="3">Žádné příspěvky na zdi.</td></tr>';
+  const wallBody=document.getElementById('admWallBody');
+  wallBody.replaceChildren();
+  if(isAdminLoggedIn) for(const w of remoteWallPosts){
+    const tr=document.createElement('tr');
+    const author=document.createElement('td');author.textContent=w.display_name||'Účastník';
+    const text=document.createElement('td');text.textContent=(w.message||'')+(w.song_url?' [písnička]':'');
+    const action=document.createElement('td');const btn=document.createElement('button');
+    btn.type='button';btn.className='btn-del';btn.textContent='Smazat';
+    btn.addEventListener('click',()=>removeWallPost(w.id));action.appendChild(btn);
+    tr.append(author,text,action);wallBody.appendChild(tr);
+  }
+  if(!wallBody.children.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=3;td.textContent='Žádné příspěvky.';tr.appendChild(td);wallBody.appendChild(tr);}
 }
 
 
@@ -1058,80 +1061,61 @@ function resizeImageFile(file, maxSide, quality) {
   });
 }
 
-function addWallPost() {
-  const uid = document.getElementById('wUser').value;
-  const pin = document.getElementById('wPin').value.trim();
-  const text = document.getElementById('wText').value.trim();
-  const song = document.getElementById('wSong').value.trim();
-  const file = document.getElementById('wPhoto').files[0];
-  const msg = document.getElementById('wallMsg');
-  const u = db.users.find(x => x.id === uid);
-
-  if (!uid) { msg.className = 'msg-err'; msg.textContent = 'Nejprve vyber třídu a své jméno.'; return; }
-  if (!u || u.pin !== pin) { msg.className = 'msg-err'; msg.textContent = 'Chybný PIN.'; return; }
-  if (file) { msg.className='msg-err'; msg.textContent='Fotografie bude možné přidávat až v zabezpečené verzi.'; return; }
-  if (!text && !file && !song) { msg.className = 'msg-err'; msg.textContent = 'Napiš vzkaz, vlož písničku nebo vyber fotku.'; return; }
-  if (song && !/^https?:\/\//i.test(song)) { msg.className = 'msg-err'; msg.textContent = 'Odkaz na písničku musí začínat https://'; return; }
-
-  resizeImageFile(file, 420, 0.72).then(photoData => {
-    const items = db.wall || [];
-    const maxZ = items.reduce((m, item) => Math.max(m, Number(item.z || 1)), 1);
-    const pos = randomWallPos();
-    const color = BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)];
-
-    items.push({
-      id: String(Date.now()),
-      uid,
-      text,
-      song,
-      photo: photoData,
-      x: pos.x,
-      y: pos.y,
-      rot: pos.rot,
-      color,
-      z: maxZ + 1
-    });
-    db.wall = items;
-    persist();
-    document.getElementById('wPin').value = '';
-    document.getElementById('wText').value = '';
-    document.getElementById('wSong').value = '';
-    document.getElementById('wPhoto').value = '';
-    document.getElementById('wPhotoLbl').textContent = '';
-    msg.className = 'msg-ok';
-    msg.textContent = 'Příspěvek přistál na zdi motivace!';
-    render();
-  });
+function wallVisualPosition(i){
+  return {x:2+(i*23)%67,y:18+(i*117)%555,rot:(i*7)%17-8};
 }
-
-function bringWallFront(id) {
-  if (dragState && dragState.moved) return;
-  const item = (db.wall || []).find(w => w.id === id);
-  if (!item) return;
-  const maxZ = db.wall.reduce((m, w) => Math.max(m, Number(w.z || 1)), 1);
-  item.z = maxZ + 1;
-  persist();
-  render();
+async function loadWallPosts(){
+  const status=document.getElementById('wallLoadStatus');
+  if(status)status.textContent='Načítám příspěvky…';
+  try{
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_approved_wall_posts',{
+      method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const rows=await response.json();if(!Array.isArray(rows))throw new Error('Neplatná odpověď.');
+    remoteWallPosts=rows;render();
+    if(status){status.className='msg-ok';status.textContent='Načteno '+rows.length+' společných příspěvků.';}
+  }catch(e){if(status){status.className='msg-err';status.textContent='Zeď nelze načíst: '+e.message;}}
 }
-
-function shuffleWall() {
-  const items = db.wall || [];
-  items.forEach((w, idx) => {
-    const pos = randomWallPos();
-    w.x = pos.x;
-    w.y = pos.y;
-    w.rot = pos.rot;
-    w.z = idx + 1;
-  });
-  persist();
-  render();
+async function loadWallParticipants(){
+  try{
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/get_challenge_participants',{
+      method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    wallParticipants=await response.json();
+    populateClassFilter('wGrpFilter',wallParticipants.map(p=>({id:p.id,name:p.display_name,grp:p.class_name})));
+    syncUserSelects();
+  }catch(e){const status=document.getElementById('wallLoadStatus');status.className='msg-err';status.textContent='Účastníky nelze načíst: '+e.message;}
 }
-
-function removeWallPost(id) {
-  if (!confirm('Smazat tento příspěvek ze zdi motivace?')) return;
-  db.wall = (db.wall || []).filter(w => w.id !== id);
-  persist();
-  render();
+async function addWallPost(){
+  const uid=document.getElementById('wUser').value;
+  const pin=document.getElementById('wPin').value.trim();
+  const text=document.getElementById('wText').value.trim();
+  const song=document.getElementById('wSong').value.trim();
+  const msg=document.getElementById('wallMsg');
+  if(!uid || !/^\d{4}$/.test(pin)){msg.className='msg-err';msg.textContent='Vyber účastníka a zadej čtyřmístný PIN.';return;}
+  if(!text&&!song){msg.className='msg-err';msg.textContent='Napiš vzkaz nebo vlož odkaz.';return;}
+  if(text.length>160 || song.length>500 || (song&&!song.startsWith('https://'))){msg.className='msg-err';msg.textContent='Zkontroluj délku vzkazu a HTTPS odkaz.';return;}
+  const btn=document.querySelector('#sec-wall button[onclick="addWallPost()"]');btn.disabled=true;
+  msg.className='';msg.textContent='Odesílám příspěvek…';
+  try{
+    const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_wall_post',{
+      method:'POST',headers:{apikey:SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
+      body:JSON.stringify({p_participant_id:uid,p_pin:pin,p_message:text,p_song_url:song||null})});
+    if(!response.ok){const detail=await response.text();throw new Error('HTTP '+response.status+': '+detail.slice(0,180));}
+    document.getElementById('wPin').value='';document.getElementById('wText').value='';document.getElementById('wSong').value='';
+    await loadWallPosts();msg.className='msg-ok';msg.textContent='Příspěvek byl odeslán do společné databáze.';
+  }catch(e){msg.className='msg-err';msg.textContent='Odeslání se nezdařilo: '+e.message;}
+  finally{btn.disabled=false;}
+}
+function shuffleWall(){remoteWallPosts.reverse();render();}
+async function removeWallPost(id){
+  if(!isAdminLoggedIn||!adminAccessToken){alert('Nejdřív se přihlas jako správce.');return;}
+  if(!confirm('Opravdu smazat tento příspěvek ze společné databáze?'))return;
+  try{
+    const removed=await adminFetch('wall_posts?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=representation'}});
+    if(!Array.isArray(removed)||removed.length!==1)throw new Error('Smazání nebylo potvrzeno.');
+    await loadWallPosts();
+  }catch(e){alert('Smazání selhalo: '+e.message);}
 }
 
 function addPts() {
