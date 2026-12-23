@@ -238,6 +238,15 @@
 #sec-add .entry-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #sec-add .entry-actions button{white-space:normal}
 @media(max-width:650px){#sec-add .entry-fields,#sec-add .entry-exercises{grid-template-columns:1fr}#sec-add .entry-panel{padding:13px}#sec-add .entry-footer{align-items:stretch}#sec-add .entry-actions{width:100%}#sec-add .entry-actions button{flex:1 1 100%}}
+
+.settings-panel{background:#f8fafc;border:1px solid #93c5fd;border-radius:14px;padding:18px;margin:18px 0}
+.settings-panel h4{margin:16px 0 9px}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.settings-grid label{display:flex;flex-direction:column;gap:5px;font-weight:650}
+.settings-grid input{width:100%;min-width:0}
+.settings-classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.settings-classes label{display:flex;align-items:center;gap:7px;background:white;padding:8px;border-radius:8px}
+.settings-toggle{display:flex;align-items:center;gap:9px;margin:16px 0;font-weight:700}
   </style>
 </head>
 <body>
@@ -411,8 +420,8 @@
         <div class="ethics-card"><h3>3. Respektuji své možnosti.</h3><p>Každý máme jiné schopnosti a každý začínáme jinde. Neporovnávám se s ostatními, nepřepínám své síly a raduji se z každého vlastního pokroku.</p></div>
       </div>
       <p><b>Bodování cviků:</b> Dřep = 1 b • Klik = 1 b • Sed-leh = 1 b • <b>Angličák (bez kliku) = 2 b</b>.</p>
-      <p>1 bod odpovídá zhruba 2 sekundám pohybu. Výkony se zapisují za dnešek nebo včerejšek, maximálně dvakrát za den. Denně lze získat nejvýše 300 bodů. Mimo únor lze zapisovat pouze při zapnutém testovacím režimu.</p>
-      <p><b>Limity pro plakety:</b> 1.–5. třída (Bronz 1 000, Stříbro 1 500, Zlato 2 000 b) • 6.–9. třída a zaměstnanci (Bronz 1 500, Stříbro 2 000, Zlato 3 000 b).</p>
+      <p id="publicDailyRules">1 bod odpovídá zhruba 2 sekundám pohybu. Výkony se zapisují za dnešek nebo včerejšek, maximálně dvakrát za den. Denně lze získat nejvýše 300 bodů. Mimo únor lze zapisovat pouze při zapnutém testovacím režimu.</p>
+      <p id="publicMedalLimits"><b>Limity pro plakety:</b> 1.–5. třída (Bronz 1 000, Stříbro 1 500, Zlato 2 000 b) • 6.–9. třída a zaměstnanci (Bronz 1 500, Stříbro 2 000, Zlato 3 000 b).</p>
       <ul>
         <li><a href="https://www.youtube.com/watch?v=aclHkVaku9U" target="_blank" rel="noopener">Dřep – ukázkové video</a></li>
         <li><a href="https://www.youtube.com/watch?v=IODxDxX7oi4" target="_blank" rel="noopener">Klik – ukázkové video</a></li>
@@ -434,6 +443,25 @@
         <div class="demo-banner"><strong>Úspěšné ověření databáze.</strong> Registrace i část „Skutečné výkony v Supabase“ pracují se společnou databází. Tabulky označené „Místní demo“ nejsou propojené s databází.</div>
         <div id="dbSettingsStatus" class="msg-ok"></div>
         <p><button type="button" class="btn-sec" onclick="logoutAdm()">Odhlásit správce</button></p>
+          <section class="settings-panel" aria-labelledby="settingsTitle">
+            <h3 id="settingsTitle">Nastavení výzvy</h3>
+            <p>Změny se ukládají do společné databáze. Některé limity jsou zatím ve funkcích pevně nastavené a jejich změny je nutné před použitím otestovat.</p>
+            <p><button type="button" class="btn-sec" onclick="loadChallengeSettings()">Načíst aktuální nastavení</button></p>
+            <div class="settings-grid">
+              <label>Začátek výzvy<input type="date" id="setStart"></label>
+              <label>Konec výzvy<input type="date" id="setEnd"></label>
+              <label>Denní limit bodů<input type="number" min="1" max="10000" step="1" id="setDaily"></label>
+              <label>Maximální počet zápisů denně<input type="number" min="1" max="20" step="1" id="setEntries"></label>
+            </div>
+            <label class="settings-toggle"><input type="checkbox" id="setRegistration"> Registrace otevřené</label>
+            <h4>Povolené třídy</h4><div class="settings-classes" id="setClasses"></div>
+            <h4>Plakety pro 1. až 5. třídu</h4>
+            <div class="settings-grid"><label>Bronz<input id="setYoungBronze" type="number" min="1" step="1"></label><label>Stříbro<input id="setYoungSilver" type="number" min="1" step="1"></label><label>Zlato<input id="setYoungGold" type="number" min="1" step="1"></label></div>
+            <h4>Plakety pro 6. až 9. třídu a zaměstnance</h4>
+            <div class="settings-grid"><label>Bronz<input id="setOldBronze" type="number" min="1" step="1"></label><label>Stříbro<input id="setOldSilver" type="number" min="1" step="1"></label><label>Zlato<input id="setOldGold" type="number" min="1" step="1"></label></div>
+            <p><button type="button" class="go" id="settingsSave" onclick="saveChallengeSettings()">Uložit nastavení</button></p>
+            <div id="settingsMsg" role="status" aria-live="polite"></div>
+          </section>
         <h3>Čekající registrace ve společné databázi</h3>
         <p><button type="button" class="btn-sec" onclick="loadRemoteRegistrations()">Obnovit registrace ze Supabase</button></p>
         <div id="remoteRegStatus" role="status" aria-live="polite"></div>
@@ -639,9 +667,15 @@ function showSec(id, btn) {
   render();
 }
 
+let challengeConfig = {
+  start:'2027-02-01',end:'2027-02-28',daily:300,entries:2,registration:false,
+  classes:[...ALL_GRPS],younger:[1000,1500,2000],older:[1500,2000,3000]
+};
+let settingsRaw = {};
+let settingsLoaded = false;
 function limits(grp) {
   const first = ['1. třída','2. třída','3. třída','4. třída','5. třída'].includes(grp);
-  return first ? [1000, 1500, 2000] : [1500, 2000, 3000];
+  return first ? challengeConfig.younger : challengeConfig.older;
 }
 
 function medalDetail(pts, grp) {
@@ -1281,6 +1315,7 @@ const SUPABASE_URL = 'https://kuswuzmeesrtpdfrltij.supabase.co';
       render();
       await loadAdminEntries();
       await loadRemoteParticipants();
+      await loadChallengeSettings();
     } catch(e) {
       adminAccessToken=null; isAdminLoggedIn=false;
       msg.className='msg-err'; msg.textContent=e.message || 'Nepodařilo se spojit s databází.';
@@ -1667,6 +1702,105 @@ async function deleteRemoteParticipant(id){
     await loadRemoteParticipants();await loadRemoteRegistrations();await loadAdminEntries();await loadExerciseUsers();await loadPublicResults();
     status.className='msg-ok';status.textContent='Účastník a navázané záznamy byly odstraněny.';
   }catch(e){status.className='msg-err';status.textContent='Odstranění selhalo: '+e.message;}
+}
+
+function configValue(key,fallback){return Object.prototype.hasOwnProperty.call(settingsRaw,key)?settingsRaw[key]:fallback;}
+function parseMedals(v,fallback){
+  if(Array.isArray(v)&&v.length===3)return v.map(Number);
+  if(v&&typeof v==='object'){
+    const x=[v.bronze??v.bronz,v.silver??v.stribro,v.gold??v.zlato];
+    if(x.every(n=>n!==undefined))return x.map(Number);
+  }
+  return [...fallback];
+}
+function configFromSettings(){
+  const dates=configValue('challenge_dates',{});
+  const cls=configValue('enabled_classes',ALL_GRPS);
+  challengeConfig={
+    start:dates?.start||'2027-02-01',end:dates?.end||'2027-02-28',
+    daily:Number(configValue('daily_limit',300)),entries:Number(configValue('max_daily_entries',2)),
+    registration:configValue('registration_open',false)===true,
+    classes:Array.isArray(cls)?cls.filter(c=>ALL_GRPS.includes(c)):[...ALL_GRPS],
+    younger:parseMedals(configValue('medals_younger',null),[1000,1500,2000]),
+    older:parseMedals(configValue('medals_older',null),[1500,2000,3000])
+  };
+}
+function showChallengeConfig(){
+  const c=challengeConfig;
+  for(const [id,v] of [['setStart',c.start],['setEnd',c.end],['setDaily',c.daily],['setEntries',c.entries],
+    ['setYoungBronze',c.younger[0]],['setYoungSilver',c.younger[1]],['setYoungGold',c.younger[2]],
+    ['setOldBronze',c.older[0]],['setOldSilver',c.older[1]],['setOldGold',c.older[2]]]){
+    document.getElementById(id).value=v;
+  }
+  document.getElementById('setRegistration').checked=c.registration;
+  const area=document.getElementById('setClasses');area.replaceChildren();
+  for(const grp of ALL_GRPS){
+    const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.value=grp;cb.checked=c.classes.includes(grp);
+    label.append(cb,document.createTextNode(grp));area.appendChild(label);
+  }
+  document.getElementById('publicMedalLimits').textContent='Limity pro plakety: 1.–5. třída (bronz '+c.younger[0]+', stříbro '+c.younger[1]+', zlato '+c.younger[2]+' bodů); 6.–9. třída a zaměstnanci (bronz '+c.older[0]+', stříbro '+c.older[1]+', zlato '+c.older[2]+' bodů).';
+  document.getElementById('publicDailyRules').textContent='1 bod odpovídá zhruba 2 sekundám pohybu. Výkony lze zapisovat za dnešek nebo včerejšek, nejvýše '+c.entries+'× denně, maximálně '+c.daily+' bodů denně.';
+  const select=document.getElementById('rGrp'),old=select.value;select.replaceChildren();
+  for(const cls of c.classes){const opt=document.createElement('option');opt.value=cls;opt.textContent=cls;select.appendChild(opt);}
+  if(c.classes.includes(old))select.value=old;
+  render();
+}
+async function loadChallengeSettings(){
+  const msg=document.getElementById('settingsMsg');msg.className='';msg.textContent='Načítám nastavení…';
+  try{
+    const rows=await adminFetch('challenge_settings?select=key,value');
+    if(!Array.isArray(rows))throw new Error('Neplatná odpověď.');
+    settingsRaw=Object.fromEntries(rows.map(r=>[r.key,r.value]));
+    for(const key of ['challenge_dates','daily_limit','max_daily_entries','registration_open','enabled_classes','medals_younger','medals_older']){
+      if(!Object.prototype.hasOwnProperty.call(settingsRaw,key))throw new Error('Chybí nastavení: '+key);
+    }
+    configFromSettings();settingsLoaded=true;showChallengeConfig();
+    msg.className='msg-ok';msg.textContent='Nastavení bylo načteno ze Supabase.';
+  }catch(e){msg.className='msg-err';msg.textContent='Načtení selhalo: '+e.message;}
+}
+function readPositive(id,max=1000000){
+  const text=document.getElementById(id).value.trim(),n=Number(text);
+  if(!text||!Number.isSafeInteger(n)||n<1||n>max)throw new Error('Zkontroluj číselnou hodnotu: '+id);
+  return n;
+}
+function medalShape(original,points){
+  if(Array.isArray(original))return points;
+  if(original&&typeof original==='object'){
+    const keys=['bronze','silver','gold'].every(k=>Object.prototype.hasOwnProperty.call(original,k))?['bronze','silver','gold']:
+      ['bronz','stribro','zlato'].every(k=>Object.prototype.hasOwnProperty.call(original,k))?['bronz','stribro','zlato']:null;
+    if(keys)return {...original,[keys[0]]:points[0],[keys[1]]:points[1],[keys[2]]:points[2]};
+  }
+  throw new Error('Neznámý formát plaket v databázi. Nic neukládej, pošli mi výsledek načtení.');
+}
+async function saveChallengeSettings(){
+  const msg=document.getElementById('settingsMsg'),btn=document.getElementById('settingsSave');
+  if(!settingsLoaded){msg.className='msg-err';msg.textContent='Nejdříve načti aktuální nastavení.';return;}
+  try{
+    const start=document.getElementById('setStart').value,end=document.getElementById('setEnd').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)||start>end)throw new Error('Zkontroluj datum začátku a konce.');
+    const younger=['setYoungBronze','setYoungSilver','setYoungGold'].map(id=>readPositive(id));
+    const older=['setOldBronze','setOldSilver','setOldGold'].map(id=>readPositive(id));
+    if(!(younger[0]<younger[1]&&younger[1]<younger[2]&&older[0]<older[1]&&older[1]<older[2]))throw new Error('Hranice plaket musí postupně růst.');
+    const classes=[...document.querySelectorAll('#setClasses input:checked')].map(x=>x.value);
+    if(!classes.length)throw new Error('Povol alespoň jednu třídu.');
+    const values={
+      challenge_dates:{...settingsRaw.challenge_dates,start,end},
+      daily_limit:readPositive('setDaily',10000),max_daily_entries:readPositive('setEntries',20),
+      registration_open:document.getElementById('setRegistration').checked,
+      enabled_classes:classes,medals_younger:medalShape(settingsRaw.medals_younger,younger),medals_older:medalShape(settingsRaw.medals_older,older)
+    };
+    if(!confirm('Uložit nastavení pro všechny účastníky výzvy?'))return;
+    btn.disabled=true;msg.className='';msg.textContent='Ukládám nastavení…';
+    for(const [key,value] of Object.entries(values)){
+      const updated=await adminFetch('challenge_settings?key=eq.'+encodeURIComponent(key),{
+        method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({value})
+      });
+      if(!Array.isArray(updated)||updated.length!==1)throw new Error('Nepodařilo se potvrdit uložení: '+key);
+    }
+    await loadChallengeSettings();
+    msg.className='msg-ok';msg.textContent='Nastavení bylo uloženo. Pro ostrý provoz ještě ověříme, že databázové funkce respektují změněné limity.';
+  }catch(e){msg.className='msg-err';msg.textContent='Uložení nebylo dokončeno: '+e.message+' Znovu načti nastavení.';}
+  finally{btn.disabled=false;}
 }
 render();
 loadWallPosts();
