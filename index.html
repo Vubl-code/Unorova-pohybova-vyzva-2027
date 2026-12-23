@@ -261,7 +261,7 @@
     </div>
   </header>
 
-  <div class="wrap"><div class="demo-banner"><strong>TESTOVACÍ VERZE · SPOLEČNÉ VÝSLEDKY</strong> · Registrace se odesílají do Supabase (pokud jsou otevřené). Zápisy cviků se odesílají do Supabase. Žebříčky a statistiky se načítají ze Supabase. Zeď motivace je společná; některé funkce správy a vzhledu jsou zatím místní demo. Nepoužívejte skutečná jména, PINy ani fotografie dětí. Testovací PIN účastníků: 1234.</div>
+  <div class="wrap">
     <nav id="mainNav">
       <button type="button" class="navbtn active" onclick="showSec('sec-lb', this)">Žebříček</button>
       <button type="button" class="navbtn" onclick="showSec('sec-add', this)">Zapsat body / Registrace</button>
@@ -322,9 +322,9 @@
       </div>
       <div id="exerciseMsg" role="status" aria-live="polite"></div>
       <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
-      <h3>Registrace do společné databáze</h3><p>Registrace mohou být v testovacím režimu otevřené. Používej pouze vymyšlená jména.</p>
+      <h3>Registrace do výzvy</h3><p>Vyplň své jméno, třídu a zvol si čtyřmístný PIN. Registraci následně potvrdí učitel.</p>
       <p style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input id="rName" type="text" maxlength="80" placeholder="Jméno a příjmení (testovací)" />
+        <input id="rName" type="text" maxlength="80" placeholder="Jméno a příjmení" />
         <select id="rGrp">
           <option>1. třída</option><option>2. třída</option><option>3. třída</option>
           <option>4. třída</option><option>5. třída</option><option>6. třída</option>
@@ -362,7 +362,7 @@
 
     <div id="sec-st" class="sec box">
       <h2>Statistiky školy</h2>
-      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. Údaje se načítají ze společné databáze Supabase.</p>
+      <p>Podrobné přehledy za celou výzvu i za poslední 3 a 7 kalendářních dní. Výsledky se průběžně aktualizují.</p>
       <div class="stat-tabs" role="group" aria-label="Kategorie statistik">
         <button type="button" class="stat-tab active" onclick="showStat('school',this)">Celá škola</button>
         <button type="button" class="stat-tab" onclick="showStat('people',this)">Jednotlivci</button>
@@ -420,7 +420,7 @@
         <div class="ethics-card"><h3>3. Respektuji své možnosti.</h3><p>Každý máme jiné schopnosti a každý začínáme jinde. Neporovnávám se s ostatními, nepřepínám své síly a raduji se z každého vlastního pokroku.</p></div>
       </div>
       <p><b>Bodování cviků:</b> Dřep = 1 b • Klik = 1 b • Sed-leh = 1 b • <b>Angličák (bez kliku) = 2 b</b>.</p>
-      <p id="publicDailyRules">1 bod odpovídá zhruba 2 sekundám pohybu. Výkony se zapisují za dnešek nebo včerejšek, maximálně dvakrát za den. Denně lze získat nejvýše 300 bodů. Mimo únor lze zapisovat pouze při zapnutém testovacím režimu.</p>
+      <p id="publicDailyRules">1 bod odpovídá zhruba 2 sekundám pohybu. Výkony se zapisují za dnešek nebo včerejšek, maximálně dvakrát za den. Denně lze získat nejvýše 300 bodů.</p>
       <p id="publicMedalLimits"><b>Limity pro plakety:</b> 1.–5. třída (Bronz 1 000, Stříbro 1 500, Zlato 2 000 b) • 6.–9. třída a zaměstnanci (Bronz 1 500, Stříbro 2 000, Zlato 3 000 b).</p>
       <ul>
         <li><a href="https://www.youtube.com/watch?v=aclHkVaku9U" target="_blank" rel="noopener">Dřep – ukázkové video</a></li>
@@ -1482,7 +1482,7 @@ async function submitRemoteExercise() {
   if(!/^\d{4}$/.test(pin)) {msg.className='msg-err';msg.textContent='PIN musí mít čtyři číslice.';return;}
   if(pts===null||pts<1||pts>300) {msg.className='msg-err';msg.textContent='Zadej celé počty cviků v hodnotě 1 až 300 bodů.';return;}
   const btn=document.getElementById('exerciseSubmit');btn.disabled=true;
-  msg.className='';msg.textContent='Ukládám výkon do Supabase…';
+  msg.className='';msg.textContent='Ukládám výsledky…';
   try {
     const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/submit_exercise',{
       method:'POST',headers:{'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},
@@ -1490,7 +1490,7 @@ async function submitRemoteExercise() {
     });
     if(!response.ok) throw new Error('Databáze odmítla požadavek (HTTP '+response.status+').');
     const result=await response.json();
-    const messages={SUCCESS:'Výkon byl úspěšně uložen do společné databáze: '+pts+' bodů.',INVALID_INPUT:'Neplatné údaje.',INVALID_POINTS:'Neplatný počet bodů.',NOT_ALLOWED:'Účastník není schválený.',TOO_MANY_ATTEMPTS:'Příliš mnoho chybných pokusů o PIN. Zkus to později.',INVALID_PIN:'Nesprávný PIN.',INVALID_DATE:'Zapsat lze pouze dnešek nebo včerejšek.',CHALLENGE_CLOSED:'Výzva zatím neběží. Správce musí pro prosincový test zapnout testovací režim.',DAILY_ENTRIES_LIMIT:'Pro tento den už máš dva zápisy.',DAILY_POINTS_LIMIT:'Denní limit 300 bodů by byl překročen.'};
+    const messages={SUCCESS:'Výsledky byly uloženy: '+pts+' bodů.',INVALID_INPUT:'Neplatné údaje.',INVALID_POINTS:'Neplatný počet bodů.',NOT_ALLOWED:'Účastník není schválený.',TOO_MANY_ATTEMPTS:'Příliš mnoho chybných pokusů o PIN. Zkus to později.',INVALID_PIN:'Nesprávný PIN.',INVALID_DATE:'Zapsat lze pouze dnešek nebo včerejšek.',CHALLENGE_CLOSED:'Zapisování výsledků nyní není dostupné.',DAILY_ENTRIES_LIMIT:'Pro tento den už máš dva zápisy.',DAILY_POINTS_LIMIT:'Denní limit 300 bodů by byl překročen.'};
     msg.className=result==='SUCCESS'?'msg-ok':'msg-err';
     msg.textContent=messages[result]||'Neznámá odpověď databáze: '+String(result);
     if(result==='SUCCESS') {
